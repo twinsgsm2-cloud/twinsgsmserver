@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://*.web.app; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<script src="security.js?v=2026.12.06-r3"></script>
+  <script src="theme.js?v=2026.12.06-r3"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TWINS GSM | حسابي</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#08090b" />
+  <link rel="icon" href="logo-tile-64.png?v=2026.12.06-r3" type="image/png" />
+<link rel="apple-touch-icon" href="logo-tile-192.png?v=2026.12.06-r3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2026.12.06-r3" />
+  <link rel="stylesheet" href="account.css?v=2026.12.06-r3" />
+  <link rel="stylesheet" href="modern.css?v=2026.12.06-r3" />
+</head>
+<body class="account-body">
+
+  <!-- Auth -->
+  <main class="account-wrap" id="authView">
+    <div class="auth-shell">
+      <section class="auth-panel auth-brand-panel" aria-label="TWINS GSM">
+        <a class="auth-brand" href="index.html" aria-label="العودة للرئيسية">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <div><strong>TWINS <em>GSM</em></strong><small>SOFTWARE & NETWORK SOLUTIONS</small></div>
+        </a>
+        <div class="auth-brand-copy">
+          <span class="section-label">MEMBER ACCESS</span>
+          <h2>حسابك في TWINS GSM</h2>
+          <p>سجّل دخولك لمتابعة الأسعار، تحميل الأدوات، إرسال طلبات الصيانة، ومراجعة تاريخك في مكان واحد.</p>
+        </div>
+        <ul class="auth-features">
+          <li><span class="auth-feature-icon">✓</span><div><b>أسعار حصرية للأعضاء</b><small>اطّلع على أسعار الخدمات المحدثة من لوحة التحكم.</small></div></li>
+          <li><span class="auth-feature-icon">↓</span><div><b>تحميل الأدوات بسهولة</b><small>وصول سريع للأدوات المتاحة مع تسجيل تاريخ التحميل.</small></div></li>
+          <li><span class="auth-feature-icon">⚡</span><div><b>متابعة الطلبات</b><small>أرسل طلب صيانة وتابع حالته من حسابك.</small></div></li>
+        </ul>
+      </section>
+
+      <section class="auth-card" aria-labelledby="authTitle">
+        <div class="auth-card-head">
+          <span class="section-label">ACCOUNT</span>
+          <h1 id="authTitle">تسجيل الدخول</h1>
+          <p id="authSubtitle">أدخل بياناتك للوصول إلى منطقة الأعضاء.</p>
+        </div>
+
+        <div class="auth-tabs" id="authTabs" role="tablist" aria-label="نوع العملية">
+          <button type="button" class="active" data-mode="login" role="tab" aria-selected="true">تسجيل الدخول</button>
+          <button type="button" data-mode="register" role="tab" aria-selected="false">إنشاء حساب</button>
+        </div>
+
+        <button type="button" class="btn-google" id="googleBtn"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>الدخول بحساب Google</button>
+        <div class="auth-divider"><span>أو بالبريد وكلمة المرور</span></div>
+        <div class="auth-status" id="authStatus" hidden></div>
+
+        <form id="authForm" novalidate>
+          <div class="field" id="nameField" hidden>
+            <label for="authName">الاسم</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">👤</span>
+              <input type="text" id="authName" autocomplete="name" placeholder="اسمك الكامل" maxlength="60" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="authEmail">البريد الإلكتروني</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">✉</span>
+              <input type="email" id="authEmail" autocomplete="username" required inputmode="email" placeholder="name@example.com" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="authPassword">كلمة المرور</label>
+              <button type="button" class="text-btn" id="forgotBtn">نسيت كلمة المرور؟</button>
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">🔒</span>
+              <input type="password" id="authPassword" autocomplete="current-password" required minlength="6" placeholder="6 أحرف على الأقل" />
+              <button type="button" class="password-toggle" id="passwordToggle" aria-label="إظهار كلمة المرور">إظهار</button>
+            </div>
+            <p class="field-hint" id="passwordHint">استخدم 6 أحرف على الأقل.</p>
+          </div>
+
+          <p class="auth-error" id="authError" role="alert" aria-live="polite" hidden></p>
+
+          <button class="btn btn-primary btn-block auth-submit" type="submit" id="authSubmit">
+            <span class="btn-label">دخول</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        
+        
+        
+
+        <div class="auth-alt">
+          <p id="authAltText">ليس لديك حساب؟</p>
+          <button type="button" class="text-btn strong" id="authAltBtn">أنشئ حسابًا جديدًا</button>
+        </div>
+
+        <a class="back-link" href="index.html">← الرجوع للموقع</a>
+      </section>
+    </div>
+  </main>
+
+  <!-- Dashboard -->
+  <div class="account-shell" id="accountView" hidden>
+    <header class="account-top">
+      <div>
+        <span class="section-label">MEMBER AREA</span>
+        <h1>أهلاً بك 👋</h1>
+        <p id="accountEmail">—</p>
+      </div>
+      <div class="account-top-actions">
+        <a class="btn btn-ghost btn-sm" href="index.html">الموقع الرئيسي</a>
+        <button class="btn btn-outline btn-sm" type="button" id="logoutBtn">تسجيل خروج</button>
+      </div>
+    </header>
+
+    <div class="account-grid">
+      <div>
+        <section class="account-card" id="reqCard" hidden><h2>طلباتي ومحادثاتي 💬</h2><p>تابع حالة كل طلب وكلّم الدعم من هنا.</p><div id="reqList2"></div></section>
+        <section class="account-card" id="cmtCard" hidden><h2>شاركنا رأيك 💬</h2><p>رأيك هيظهر في الموقع بعد مراجعته.</p><div id="cmtForm"></div><div class="pro-vault" id="cmtMine"></div></section>
+        <section class="account-card pro-panel" id="proCard" hidden><div id="proBody"></div></section>
+        <section class="account-card">
+          <h2>أسعار الخدمات</h2>
+          <p>الأسعار يتم تحديثها من لوحة التحكم وتظهر للأعضاء المسجلين.</p>
+          <div class="table-wrap">
+            <table class="price-table"><tbody id="priceTable"></tbody></table>
+          </div>
+        </section>
+
+        <section class="account-card">
+          <h2>الأدوات المتاحة للتحميل</h2>
+          <p>كل عملية تحميل يتم تسجيلها في تاريخ حسابك.</p>
+          <div class="mini-list" id="memberTools"></div>
+        </section>
+
+        <section class="account-card">
+          <h2>طلب صيانة جديد</h2>
+          <p>اكتب بيانات الجهاز والمشكلة وهنرد عليك.</p>
+          <form id="requestForm" class="stack-form">
+            <label class="field compact">
+              <span>الخدمة</span>
+              <select id="reqService" required></select>
+            </label>
+            <label class="field compact">
+              <span>نوع الجهاز</span>
+              <input id="reqDevice" required placeholder="مثال: iPhone 11" maxlength="80" />
+            </label>
+            <label class="field compact">
+              <span>وصف المشكلة</span>
+              <textarea id="reqNote" placeholder="اكتب المشكلة بالتفصيل" maxlength="500"></textarea>
+            </label>
+            <button class="btn btn-primary btn-sm" type="submit" id="requestSubmit">إرسال الطلب ←</button>
+          </form>
+          <div class="mini-list" id="myRequests"></div>
+        </section>
+
+        <section class="account-card">
+          <h2>تاريخ التحميلات</h2>
+          <div class="mini-list" id="myDownloads"></div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="account-card profile-card">
+          <span class="avatar-big" id="profileLetter">T</span>
+          <b id="profileName">عضو TWINS</b>
+          <small id="profileEmail">—</small>
+        </section>
+        <section class="account-card">
+          <h2>ملخص حسابك</h2>
+          <div class="mini-list" id="accountSummary"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="firebase-config.js?v=2026.12.06-r3"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+  <script src="account.js?v=2026.12.06-r3"></script>
+  <script src="twins-extra.js?v=2026.12.06-r3"></script>
+  <script src="account-pro.js?v=2026.12.06-r3"></script>
+  <script src="account-comments.js?v=2026.12.06-r3"></script>
+  <script src="account-requests.js?v=2026.12.06-r3"></script>
+  <script src="account-layout.js?v=2026.12.06-r3"></script>
+  <script src="modern.js?v=2026.12.06-r3" defer></script>
+</body>
+</html>

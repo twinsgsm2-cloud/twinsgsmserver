@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://*.web.app https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<script src="security.js?v=2026.12.06-r3"></script>
+<script src="theme.js?v=2026.12.06-r3"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>اشتراك السيرفر | TWINS GSM</title>
+<meta name="description" content="اشتراك سيرفر TWINS GSM: باقات بأسعار واضحة، أدوات السوفت وير، وعمليات حقيقية من المشتركين بصور قبل وبعد." />
+<meta name="theme-color" content="#08090b" />
+<meta property="og:title" content="اشتراك السيرفر | TWINS GSM" />
+<meta property="og:description" content="باقات اشتراك، أدوات، وعمليات حقيقية من المشتركين بصور قبل وبعد." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="favicon.svg?v=2026.12.06-r3" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=2026.12.06-r3" />
+<link rel="stylesheet" href="modern.css?v=2026.12.06-r3" />
+<link rel="stylesheet" href="server.css?v=2026.12.06-r3" />
+</head>
+<body class="sv-page">
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="TWINS GSM - الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <span class="brand-text"><strong>TWINS <em>GSM</em></strong><small>SOFTWARE &amp; NETWORK SOLUTIONS</small></span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="القائمة الرئيسية">
+      <a href="#plans">الباقات</a>
+      <a href="#tools">الأدوات</a>
+      <a href="#results">عمليات المشتركين</a>
+      <a href="#faq">الأسئلة</a>
+      <a href="index.html">الموقع الرئيسي</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm header-account" href="account.html">حسابي</a>
+    <a class="btn btn-primary btn-sm header-cta" id="headerWa" href="#" target="_blank" rel="noopener noreferrer"><span class="btn-icon" aria-hidden="true">✆</span><span>كلمنا واتساب</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="sv-hero">
+    <div class="sv-grid-bg" aria-hidden="true"></div>
+    <div class="container sv-hero-grid">
+      <div class="sv-hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> <span>السيرفر شغال الآن</span></div>
+        <h1 id="heroTitle">سيرفر TWINS GSM</h1>
+        <p id="heroSub" class="sv-lead"></p>
+        <div class="sv-cta">
+          <a class="btn btn-primary" href="#plans">شوف الباقات</a>
+          <a class="btn btn-ghost" href="#results">شوف عمليات المشتركين</a>
+        </div>
+      </div>
+      <aside class="sv-panel" aria-label="حالة السيرفر">
+        <div class="sv-panel-head"><span class="sv-dot"></span><strong>SERVER STATUS</strong><em>ONLINE</em></div>
+        <dl class="sv-stats">
+          <div><dt>الأدوات</dt><dd id="stTools">0</dd></div>
+          <div><dt>عمليات موثقة</dt><dd id="stResults">0</dd></div>
+          <div><dt>الباقات</dt><dd id="stPlans">0</dd></div>
+          <div><dt>الدعم</dt><dd>24/7</dd></div>
+        </dl>
+        <p class="sv-panel-foot" id="stUpdated"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- الباقات -->
+  <section class="section" id="plans">
+    <div class="container">
+      <div class="sv-head">
+        <div><div class="eyebrow">01 / SUBSCRIPTION</div><h2>اختار باقتك</h2><p class="sv-muted">كل الباقات بتشمل نفس الأدوات والدعم، والفرق في المدة والتوفير.</p></div>
+        <div class="sv-toggle" id="curToggle" role="group" aria-label="العملة" hidden>
+          <button type="button" data-cur="USD" class="on">USD $</button>
+          <button type="button" data-cur="EGP">EGP ج.م</button>
+        </div>
+      </div>
+      <div class="sv-plans" id="plansGrid"></div>
+      <p class="sv-muted sv-small" id="plansUpdated"></p>
+      <details class="sv-compare" id="compareWrap" hidden>
+        <summary>مقارنة تفصيلية بين الباقات</summary>
+        <div class="sv-table-wrap"><table id="compareTable"></table></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- فيديو -->
+  <section class="section section-alt" id="demo" hidden>
+    <div class="container">
+      <div class="sv-head"><div><div class="eyebrow">02 / LIVE DEMO</div><h2>شاهد السيرفر شغال</h2></div></div>
+      <div class="sv-video" id="videoBox"></div>
+    </div>
+  </section>
+
+  <!-- الأدوات -->
+  <section class="section" id="tools">
+    <div class="container">
+      <div class="sv-head"><div><div class="eyebrow">03 / TOOLS</div><h2>أدوات السيرفر</h2><p class="sv-muted">اضغط تحميل وهيفتح لك في تاب جديد.</p></div></div>
+      <div class="sv-tools" id="toolsGrid"></div>
+    </div>
+  </section>
+
+  <!-- عمليات المشتركين -->
+  <section class="section section-alt" id="results">
+    <div class="container">
+      <div class="sv-head"><div><div class="eyebrow">04 / REAL RESULTS</div><h2>عمليات تمت من السيرفر</h2><p class="sv-muted">نتائج حقيقية من المشتركين. حرّك الشريط عشان تشوف قبل وبعد.</p></div></div>
+      <div class="sv-filters">
+        <div class="sv-chips" id="resChips" role="group" aria-label="تصنيف العمليات"></div>
+        <label class="sv-search"><span class="sr-only">بحث</span><input type="search" id="resSearch" placeholder="ابحث بالجهاز أو الأداة..." autocomplete="off" /></label>
+      </div>
+      <p class="sv-muted sv-small" id="resCount"></p>
+      <div class="sv-results" id="resGrid"></div>
+      <div class="sv-more"><button class="btn btn-ghost" id="resMore" type="button" hidden>عرض المزيد</button></div>
+    </div>
+  </section>
+
+  <!-- الأسئلة -->
+  <section class="section" id="faq">
+    <div class="container sv-narrow">
+      <div class="sv-head"><div><div class="eyebrow">05 / FAQ</div><h2>أسئلة شائعة</h2></div></div>
+      <div class="sv-faq" id="faqList"></div>
+      <p class="sv-notice" id="notice"></p>
+    </div>
+  </section>
+
+  <section class="section section-alt sv-final">
+    <div class="container">
+      <h2>جاهز تبدأ؟</h2>
+      <p class="sv-muted">اشتراك فوري ودعم مباشر على واتساب.</p>
+      <a class="btn btn-primary" id="finalWa" href="#" target="_blank" rel="noopener noreferrer">كلمنا على واتساب</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><div><strong>TWINS <em>GSM</em></strong><small>SOFTWARE &amp; NETWORK SOLUTIONS</small></div></div>
+    <p>© <span id="year"></span> TWINS GSM. كل الحقوق محفوظة.</p>
+    <p class="footer-note"><a href="index.html">الموقع الرئيسي</a> · <a href="account.html">حسابي</a></p>
+  </div>
+</footer>
+
+<a class="float-wa" id="floatWa" href="#" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" hidden>
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.1 17.6L2 22l4.5-1.2A11 11 0 1 0 20.5 3.5Zm-8.5 17a9.1 9.1 0 0 1-4.6-1.3l-.3-.2-2.7.7.7-2.6-.2-.3A9.1 9.1 0 1 1 12 20.5Z"/></svg>
+  <span>كلمنا واتساب</span>
+</a>
+
+<!-- نافذة العملية -->
+<div class="sv-modal" id="svModal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sv-modal-card">
+    <button type="button" class="sv-x" id="mClose" aria-label="إغلاق">×</button>
+    <div id="mBody"></div>
+    <div class="sv-modal-nav"><button type="button" class="btn btn-ghost btn-sm" id="mPrev">السابق</button><button type="button" class="btn btn-ghost btn-sm" id="mNext">التالي</button></div>
+  </div>
+</div>
+
+<script src="firebase-config.js?v=2026.12.06-r3"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script src="data.js?v=2026.12.06-r3"></script>
+<script src="server-data.js?v=2026.12.06-r3"></script>
+<script src="server.js?v=2026.12.07-r4"></script>
+</body>
+</html>

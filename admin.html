@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://*.web.app; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<script src="security.js?v=2026.12.06-r3"></script>
+  <script src="theme.js?v=2026.12.06-r3"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TWINS GSM — لوحة التحكم</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#08090b" />
+  <link rel="icon" href="logo-tile-64.png?v=2026.12.06-r3" type="image/png" />
+<link rel="apple-touch-icon" href="logo-tile-192.png?v=2026.12.06-r3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2026.12.06-r3" />
+  <link rel="stylesheet" href="admin.css?v=2026.12.06-r3" />
+  <link rel="stylesheet" href="modern.css?v=2026.12.06-r3" />
+  <link rel="stylesheet" href="admin-theme.css?v=2026.12.06-r3" />
+  <link rel="stylesheet" href="admin-modern.css?v=2026.12.06-r3" />
+</head>
+<body class="admin-body">
+
+  <!-- Login -->
+  <section class="login-wrap" id="loginView">
+    <form class="login-card" id="loginForm">
+      <div class="login-logo">
+        <img class="adm-tile" src="logo-tile.png" alt="TWINS GSM" width="92" height="92" />
+        <div class="adm-name"><strong>TWINS <em>GSM</em></strong><small>CONTROL PANEL</small></div>
+      </div>
+      <h1>لوحة التحكم</h1>
+      <p>سجّل الدخول بحساب الأدمن أو حساب شريك معتمد.</p>
+
+      <button type="button" class="btn-google" id="adminGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>الدخول بحساب Google</button>
+      <div class="auth-divider"><span>أو بالبريد</span></div>
+      <label>الإيميل
+        <input type="email" id="adminEmail" autocomplete="username" required placeholder="name@example.com" />
+      </label>
+      <label>كلمة المرور
+        <span class="pass-wrap">
+          <input type="password" id="adminPassword" autocomplete="current-password" required placeholder="••••••••" />
+          <button type="button" class="pass-toggle" id="passToggle">إظهار</button>
+        </span>
+      </label>
+      <button class="btn btn-primary btn-block" type="submit" id="loginBtn">دخول ←</button>
+      <p class="login-error" id="loginError" role="alert" hidden></p>
+      <p class="login-ok" id="loginOk" role="status" hidden></p>
+      
+      <div class="login-links">
+        <button type="button" class="link-btn" id="forgotBtn">نسيت كلمة المرور؟</button>
+        <a class="back-link" href="index.html">← الرجوع للموقع</a>
+      </div>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <div class="admin-shell" id="adminView" hidden>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="adm-brand"><img src="logo-tile.png" alt="" width="46" height="46" /><div><strong>TWINS <em>GSM</em></strong><small>CONTROL PANEL</small><small class="adm-ver">v2026.12.06-r3</small></div></div>
+      </div>
+      <nav class="admin-nav" id="adminNav" aria-label="أقسام لوحة التحكم"></nav>
+      <div class="sidebar-bottom">
+        <a href="index.html" target="_blank" rel="noopener">عرض الموقع ↗</a>
+        <button type="button" id="logoutBtn">تسجيل خروج</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-title">
+          <button class="menu-toggle" id="adminMenuToggle" aria-label="فتح القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
+          <div>
+            <span class="section-label" id="pageCrumb">لوحة التحكم</span>
+            <h1 id="pageTitle">نظرة عامة</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-ghost btn-sm hide-sm" href="index.html" target="_blank" rel="noopener">معاينة الموقع ↗</a>
+          <span class="user-pill" id="userEmail">—</span>
+        </div>
+      </header>
+
+      <section class="admin-content" id="adminContent"></section>
+    </main>
+  </div>
+
+  <!-- Shared overlays -->
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="firebase-config.js?v=2026.12.06-r3"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+
+  <script src="data.js?v=2026.12.06-r3"></script>
+  <script src="twins-num.js?v=2026.12.07-r4"></script>
+  <script src="admin.js?v=2026.12.06-r3"></script>
+  <script src="admin-content.js?v=2026.12.07-r4"></script>
+  <script src="admin-data.js?v=2026.12.06-r3"></script>
+  <script src="admin-members.js?v=2026.12.06-r3"></script>
+  <script src="twins-extra.js?v=2026.12.06-r3"></script>
+  <script src="admin-requests.js?v=2026.12.07-r4"></script>
+  <script src="admin-server.js?v=2026.12.07-r4"></script>
+  <script src="admin-start.js?v=2026.12.06-r3"></script>
+  <script src="modern.js?v=2026.12.06-r3" defer></script>
+</body>
+</html>

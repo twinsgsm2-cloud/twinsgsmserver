@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://*.web.app; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<script src="security.js?v=2026.12.06-r3"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TWINS GSM | لوحة التحكم</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#08090b" />
+<link rel="icon" href="logo-tile-64.png" type="image/png" />
+<link rel="apple-touch-icon" href="logo-tile-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="control.css?v=2026.12.06-r3" />
+</head>
+<body class="cp-body">
+<div class="cp-orbs" aria-hidden="true"><i></i><i></i></div>
+
+<!-- تسجيل الدخول -->
+<section class="login-wrap" id="loginView">
+  <form class="login-card" id="loginForm">
+    <img class="login-logo-img" src="logo-tile.png" alt="TWINS GSM" width="96" height="96" />
+    <div class="login-title"><strong>TWINS <em>GSM</em></strong><small>CONTROL PANEL</small></div>
+    <h1>لوحة التحكم</h1>
+    <p>دخول الأدمن أو الشريك المعتمد.</p>
+
+    <label>الإيميل
+      <input type="email" id="loginEmail" autocomplete="username" required placeholder="name@example.com" />
+    </label>
+    <label>كلمة المرور
+      <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="••••••••" />
+    </label>
+    <button type="button" class="pw-toggle" id="pwToggle" aria-pressed="false">إظهار كلمة المرور</button>
+    <button class="btn btn-primary btn-block" type="submit" id="loginBtn">دخول</button>
+    <p class="login-error" id="loginError" role="alert" hidden></p>
+    <p class="login-diag" id="loginDiag"></p>
+    <p class="login-diag" id="buildLogin"></p>
+    <div class="login-links"><a href="index.html">الموقع الرئيسي</a><a href="admin.html">اللوحة الكاملة</a></div>
+  </form>
+</section>
+
+<!-- اللوحة -->
+<div class="cp-shell" id="panelView" hidden>
+  <div class="cp-backdrop" id="navBackdrop"></div>
+  <aside class="cp-side" id="cpSide">
+    <div class="cp-brand">
+      <img src="logo-tile.png" alt="" width="46" height="46" />
+      <div><strong>TWINS <em>GSM</em></strong><small>CONTROL PANEL</small></div>
+    </div>
+    <nav class="cp-nav" id="ctrlNav" aria-label="أقسام لوحة التحكم"></nav>
+    <div class="cp-side-foot">
+      <a href="index.html" target="_blank" rel="noopener noreferrer">عرض الموقع</a>
+      <a href="server.html" target="_blank" rel="noopener noreferrer">صفحة السيرفر</a>
+      <a href="admin.html">اللوحة الكاملة</a>
+      <button type="button" id="logoutBtn">تسجيل خروج</button>
+      <small class="cp-build" id="buildSide"></small>
+    </div>
+  </aside>
+
+  <main class="cp-main">
+    <header class="cp-top">
+      <button class="cp-burger" id="menuToggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="cpSide"><span></span><span></span><span></span></button>
+      <div class="cp-title">
+        <small id="pageGroup">لوحة التحكم</small>
+        <h1 id="pageTitle">نظرة عامة</h1>
+      </div>
+      <span class="cp-user" id="userEmail">-</span>
+    </header>
+    <section class="cp-content" id="ctrlContent">
+      <div id="sectionHost"><div class="empty-state">جاري تحميل الأقسام...</div></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-storage-compat.js"></script>
+<script src="twins-num.js?v=2026.12.07-r4"></script>
+<script src="control.js?v=2026.12.07-r4"></script>
+</body>
+</html>

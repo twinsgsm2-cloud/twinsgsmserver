@@ -1,0 +1,211 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===== الصلاحيات =====
+    // root: حسابين (hondastore299 و dev.asunlock) مكتوبين في الكود ومينفعش يتشالوا من الداتا بيز، صلاحيتهم كاملة ومتساوية.
+    // super: شريك في admins عليه super == true. بيحظر/يحذف الشركاء العاديين، لكن مايقدرش يلمس root ولا سوبر تاني.
+    // partner: شريك عادي في admins. بيعدّل المحتوى بس.
+    function isRoot() {
+      return request.auth != null && request.auth.token.email in ['hondastore299@gmail.com', 'dev.asunlock@gmail.com'] && request.auth.token.email_verified == true;
+    }
+    function isPartner() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.active == true;
+    }
+    function isSuper() {
+      return isRoot() || (isPartner()
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('super', false) == true);
+    }
+    function isAdmin() {
+      return isRoot() || isPartner();
+    }
+    function notBlocked() {
+      return request.auth != null && !(exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('blocked', false) == true);
+    }
+    // الهدف = مستند users اللي بيتعدّل (resource)
+    function targetEmail() { return resource.data.get('email', ''); }
+    function targetIsRoot() { return targetEmail() in ['hondastore299@gmail.com', 'dev.asunlock@gmail.com']; }
+    function targetIsAdminDoc() {
+      return targetEmail() != '' && exists(/databases/$(database)/documents/admins/$(targetEmail()));
+    }
+    function targetIsSuper() {
+      return targetIsAdminDoc() && get(/databases/$(database)/documents/admins/$(targetEmail())).data.get('super', false) == true;
+    }
+    // مين يقدر يدير حساب المستخدم ده (حظر/تعديل/حذف):
+    // root: الكل. super: أي حد ماعدا root وسوبر تاني. شريك عادي: العضو العادي بس.
+    function canManageUser() {
+      return isRoot()
+        || (isSuper() && !targetIsRoot() && !targetIsSuper())
+        || (isAdmin() && !targetIsRoot() && !targetIsAdminDoc());
+    }
+    // العضو ماينفعش يكتب في مستنده إيميل غير إيميله (عشان isProtected/canManageUser بتعتمد على الحقل ده)
+    function ownEmailOnly() {
+      return request.resource.data.get('email', '') == ''
+        || request.resource.data.get('email', '').lower() == request.auth.token.email.lower();
+    }
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // محتوى الموقع: قراءة للجميع، تعديل للأدمن والشركاء
+    match /stats/{doc}                 { allow read: if true; allow write: if isAdmin(); }
+    match /services/{doc}              { allow read: if true; allow write: if isAdmin(); }
+    match /steps/{doc}                 { allow read: if true; allow write: if isAdmin(); }
+    match /works/{doc}                 { allow read: if true; allow write: if isAdmin(); }
+    match /workCategories/{doc}        { allow read: if true; allow write: if isAdmin(); }
+    match /tools/{doc}                 { allow read: if true; allow write: if isAdmin(); }
+    match /toolCategories/{doc}        { allow read: if true; allow write: if isAdmin(); }
+    match /testimonials/{doc}          { allow read: if true; allow write: if isAdmin(); }
+    match /faqs/{doc}                  { allow read: if true; allow write: if isAdmin(); }
+    match /serverPlans/{doc}           { allow read: if true; allow write: if isAdmin(); }
+    match /serverTools/{doc}           { allow read: if true; allow write: if isAdmin(); }
+    match /serverResults/{doc}         { allow read: if true; allow write: if isAdmin(); }
+    match /serverFaqs/{doc}            { allow read: if true; allow write: if isAdmin(); }
+    match /serverClients/{doc}         { allow read, write: if isAdmin(); }
+    match /site/{doc}                  { allow read: if true; allow write: if isAdmin(); }
+
+    // مكتبة الصور: للأدمن والشركاء فقط
+    match /media/{doc}                 { allow read, write: if isAdmin(); }
+
+    // الشركاء والسوبر أدمن: root فقط يقدر يضيف/يعدّل/يمسح (ومنها يدّي أو يشيل صلاحية super)
+    match /admins/{email} {
+      allow read: if isAdmin();
+      allow write: if isRoot();
+    }
+
+    // بيانات خاصة بكل مستخدم
+    // العضوية: العضو يقرأ بس، والأدمن يكتب. بتنتهي تلقائياً بمقارنة expiresAt بوقت السيرفر.
+    function hasPro() {
+      return request.auth != null && request.auth.token.email_verified == true &&
+        exists(/databases/$(database)/documents/memberships/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/memberships/$(request.auth.uid)).data.active == true &&
+        get(/databases/$(database)/documents/memberships/$(request.auth.uid)).data.level == 'pro' &&
+        get(/databases/$(database)/documents/memberships/$(request.auth.uid)).data.expiresAt > request.time && notBlocked();
+    }
+    // أكواد التفعيل: التفعيل الذاتي بيتحقق بالكامل من السيرفر (الكود صالح + العداد +1 + المدة مضبوطة)
+    function codeRef() { return /databases/$(database)/documents/proCodes/$(request.resource.data.redeemedCode); }
+    function baseTime(uid) {
+      return (exists(/databases/$(database)/documents/memberships/$(uid)) &&
+        get(/databases/$(database)/documents/memberships/$(uid)).data.get('expiresAt', request.time) > request.time)
+        ? get(/databases/$(database)/documents/memberships/$(uid)).data.expiresAt : request.time;
+    }
+    function redeemOk(uid) {
+      return isOwner(uid) && request.auth.token.email_verified == true && notBlocked()
+        && request.resource.data.level == 'pro' && request.resource.data.active == true
+        && request.resource.data.redeemedCode is string
+        && exists(codeRef())
+        && get(codeRef()).data.active == true
+        && get(codeRef()).data.used < get(codeRef()).data.maxUses
+        && (get(codeRef()).data.get('expiresAt', null) == null || get(codeRef()).data.expiresAt > request.time)
+        && getAfter(codeRef()).data.used == get(codeRef()).data.used + 1
+        && getAfter(/databases/$(database)/documents/redemptions/$(request.resource.data.redeemedCode + '_' + uid)).data.uid == uid
+        && request.resource.data.expiresAt <= baseTime(uid) + duration.value(get(codeRef()).data.days, 'd') + duration.value(1, 'd');
+    }
+    match /proCodes/{code} {
+      allow get: if request.auth != null;
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (request.auth != null && notBlocked() && request.auth.token.email_verified == true
+        && resource.data.active == true && resource.data.used < resource.data.maxUses
+        && request.resource.data.used == resource.data.used + 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'lastUsedBy'])
+        && request.resource.data.lastUsedBy == request.auth.uid
+        && getAfter(/databases/$(database)/documents/memberships/$(request.auth.uid)).data.redeemedCode == code);
+    }
+    match /redemptions/{rid} {
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && rid == request.resource.data.code + '_' + request.auth.uid
+        && request.resource.data.keys().size() <= 10;
+      allow update, delete: if false;
+    }
+    match /memberships/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isAdmin() || redeemOk(uid);
+      allow delete: if isAdmin();
+    }
+    match /proVault/{id} {
+      allow read: if isAdmin() || hasPro() || (resource.data.get('forAll', false) == true && request.auth != null && request.auth.token.email_verified == true && notBlocked());
+      allow write: if isAdmin();
+    }
+
+    // التعليقات: تظهر للزوار بعد موافقتك فقط
+    match /comments/{id} {
+      allow read: if isAdmin() || resource.data.status == 'approved' || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && notBlocked() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 400
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.keys().size() <= 12;
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isRoot()
+        || (isAdmin() && !(request.resource.data.get('email', '') in ['hondastore299@gmail.com', 'dev.asunlock@gmail.com']))
+        || (isOwner(uid) && request.resource.data.role == 'member' && !('blocked' in request.resource.data) && ownEmailOnly()
+            && request.resource.data.keys().size() <= 25);
+      allow update: if canManageUser()
+        || (isOwner(uid) && request.resource.data.role == resource.data.role
+            && request.resource.data.get('blocked', false) == resource.data.get('blocked', false)
+            && request.resource.data.get('email', '') == resource.data.get('email', '')
+            && request.resource.data.keys().size() <= 25);
+      allow delete: if canManageUser();
+    }
+
+    match /downloads/{id} {
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && notBlocked()
+        && request.resource.data.keys().size() <= 12;
+      allow update, delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+
+    match /requests/{id} {
+      allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'جديد' && notBlocked()
+        && request.resource.data.keys().size() <= 20
+        && request.resource.data.get('device', '') is string && request.resource.data.get('device', '').size() <= 120
+        && request.resource.data.get('note', '') is string && request.resource.data.get('note', '').size() <= 2000;
+      // العميل يقدر يحدّث مؤشرات المحادثة فقط (مش الحالة ولا بيانات الطلب)
+      allow update: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastFrom', 'lastMessageAt', 'lastText', 'unreadAdmin', 'unreadCustomer', 'rating', 'ratingNote'])
+        && (request.resource.data.get('rating', 0) == resource.data.get('rating', 0) || (resource.data.status == 'تم التنفيذ' && !('rating' in resource.data) && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5)));
+      allow delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+
+    // محادثة الطلب: العميل صاحب الطلب + الأدمن فقط. الرسائل ماتتعدّلش.
+    match /requests/{id}/messages/{mid} {
+      allow read: if isAdmin() || (request.auth != null && get(/databases/$(database)/documents/requests/$(id)).data.uid == request.auth.uid);
+      allow create: if request.auth != null && notBlocked()
+        && request.resource.data.text is string && request.resource.data.text.size() <= 1000
+        && (request.resource.data.text.size() >= 1 || request.resource.data.get('image', '') != '')
+        && (request.resource.data.get('image', '') == '' || (request.resource.data.image is string && request.resource.data.image.matches('data:image/(png|jpeg|jpg|webp|gif);base64,.*') && request.resource.data.image.size() < 220000))
+        && ((isAdmin() && request.resource.data.from == 'admin')
+          || (request.resource.data.from == 'customer' && request.resource.data.uid == request.auth.uid
+              && get(/databases/$(database)/documents/requests/$(id)).data.uid == request.auth.uid));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // سجل النشاط: إضافة فقط من الأدمن، والقراءة للأدمن
+    match /activity/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.by == request.auth.token.email
+        && request.resource.data.keys().size() <= 12;
+      allow update, delete: if false;
+    }
+
+    // root: صلاحية كاملة على كل حاجة حالية ومستقبلية.
+    // (مقصود إنها root بس مش isSuper، لأن قواعد Firestore بتجمع الـ matches بـ OR،
+    //  ولو سوبر عادي دخل هنا هيقدر يكتب في admins ويعيّن سوبر تاني.)
+    match /{document=**} {
+      allow read, write: if isRoot();
+    }
+  }
+}
