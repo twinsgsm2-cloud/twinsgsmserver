@@ -11,6 +11,7 @@
   var statusTimer = null;
   var PRIMARY_ADMIN = "hondastore299@gmail.com";
   var ROOTS = ["hondastore299@gmail.com", "dev.asunlock@gmail.com"];
+  var SUPERS = ["twinsgsm2@gmail.com"];
 
   function esc(v) {
     return String(v == null ? "" : v)
@@ -286,7 +287,7 @@
     var email = (user.email || "").toLowerCase();
     var isPrimary = ROOTS.indexOf(email) > -1;
 
-    var checkAdmin = isPrimary
+    var checkAdmin = (isPrimary || SUPERS.indexOf(email) > -1)
       ? Promise.resolve(true)
       : (db ? db.collection("admins").doc(email).get().then(function (d) { return d.exists && d.data().active !== false; }).catch(function () { return false; }) : Promise.resolve(false));
 

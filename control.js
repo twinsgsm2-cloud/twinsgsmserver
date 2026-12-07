@@ -17,6 +17,7 @@
   };
   var PRIMARY = "hondastore299@gmail.com";
   var ROOTS = ["hondastore299@gmail.com", "dev.asunlock@gmail.com"];
+  var SUPERS = ["twinsgsm2@gmail.com"];
 
   var auth = null, db = null, storage = null, isPrimary = false, toastTimer = null;
 
@@ -845,7 +846,7 @@
   function checkAdmin(user) {
     var email = (user.email || "").toLowerCase();
     isPrimary = ROOTS.indexOf(email) > -1;
-    if (isPrimary) return Promise.resolve(true);
+    if (isPrimary || SUPERS.indexOf(email) > -1) return Promise.resolve(true);
     return db.collection("admins").doc(email).get().then(function (d) {
       return d.exists && d.data().active !== false;
     }).catch(function () { return false; });

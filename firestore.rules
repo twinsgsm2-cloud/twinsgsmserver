@@ -6,8 +6,12 @@ service cloud.firestore {
     // root: حسابين (hondastore299 و dev.asunlock) مكتوبين في الكود ومينفعش يتشالوا من الداتا بيز، صلاحيتهم كاملة ومتساوية.
     // super: شريك في admins عليه super == true. بيحظر/يحذف الشركاء العاديين، لكن مايقدرش يلمس root ولا سوبر تاني.
     // partner: شريك عادي في admins. بيعدّل المحتوى بس.
+    // hardSuper: سوبر أدمن مكتوب في الكود (twinsgsm2@gmail.com) من غير ما يحتاج مستند في admins. صلاحياته = super.
     function isRoot() {
       return request.auth != null && request.auth.token.email in ['hondastore299@gmail.com', 'dev.asunlock@gmail.com'] && request.auth.token.email_verified == true;
+    }
+    function isHardSuper() {
+      return request.auth != null && request.auth.token.email in ['twinsgsm2@gmail.com'] && request.auth.token.email_verified == true;
     }
     function isPartner() {
       return request.auth != null && request.auth.token.email_verified == true
@@ -15,11 +19,11 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.active == true;
     }
     function isSuper() {
-      return isRoot() || (isPartner()
+      return isRoot() || isHardSuper() || (isPartner()
         && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('super', false) == true);
     }
     function isAdmin() {
-      return isRoot() || isPartner();
+      return isRoot() || isHardSuper() || isPartner();
     }
     function notBlocked() {
       return request.auth != null && !(exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
@@ -31,15 +35,16 @@ service cloud.firestore {
     function targetIsAdminDoc() {
       return targetEmail() != '' && exists(/databases/$(database)/documents/admins/$(targetEmail()));
     }
+    function targetIsHardSuper() { return targetEmail() in ['twinsgsm2@gmail.com']; }
     function targetIsSuper() {
-      return targetIsAdminDoc() && get(/databases/$(database)/documents/admins/$(targetEmail())).data.get('super', false) == true;
+      return targetIsHardSuper() || (targetIsAdminDoc() && get(/databases/$(database)/documents/admins/$(targetEmail())).data.get('super', false) == true);
     }
     // مين يقدر يدير حساب المستخدم ده (حظر/تعديل/حذف):
     // root: الكل. super: أي حد ماعدا root وسوبر تاني. شريك عادي: العضو العادي بس.
     function canManageUser() {
       return isRoot()
         || (isSuper() && !targetIsRoot() && !targetIsSuper())
-        || (isAdmin() && !targetIsRoot() && !targetIsAdminDoc());
+        || (isAdmin() && !targetIsRoot() && !targetIsHardSuper() && !targetIsAdminDoc());
     }
     // العضو ماينفعش يكتب في مستنده إيميل غير إيميله (عشان isProtected/canManageUser بتعتمد على الحقل ده)
     function ownEmailOnly() {

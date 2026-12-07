@@ -186,8 +186,9 @@
 
     function load() {
       A.col("admins").get().then(function (s) {
-        var docs = docsOf(s).filter(function (d) { return A.ROOTS.indexOf(d._id) < 0; });
+        var docs = docsOf(s).filter(function (d) { return A.ROOTS.indexOf(d._id) < 0 && A.SUPERS.indexOf(d._id) < 0; });
         var rows = A.ROOTS.map(function (r) { return '<div class="item-row"><div class="item-thumb">👑</div><div class="item-main"><b>الأدمن الأساسي</b><small>' + esc(r) + '</small></div></div>'; });
+        A.SUPERS.forEach(function (r) { rows.push('<div class="item-row"><div class="item-thumb">⭐</div><div class="item-main"><b>سوبر أدمن</b><small>' + esc(r) + '</small></div></div>'); });
         docs.forEach(function (d) {
           rows.push('<div class="item-row' + (d.active === false ? " is-hidden" : "") + '" data-id="' + esc(d._id) + '"><div class="item-thumb">' + esc(String(d.name || d._id).charAt(0).toUpperCase()) + '</div><div class="item-main"><b>' + esc(d.name || d._id) + (d.active === false ? ' <span class="pill warn">موقوف</span>' : ' <span class="pill ok">نشط</span>') + (d.super === true ? ' <span class="pill new">سوبر 👑</span>' : '') + '</b><small>' + esc(d._id) + '</small></div>' +
             (A.isPrimary ? '<div class="item-actions"><button class="icon-btn" data-s title="' + (d.super === true ? "سحب صلاحية السوبر" : "ترقية لسوبر أدمن") + '">' + (d.super === true ? "⬇" : "⭐") + '</button><button class="icon-btn" data-t title="' + (d.active === false ? "تفعيل" : "إيقاف") + '">' + (d.active === false ? "▶" : "⏸") + '</button><button class="icon-btn danger" data-r title="إزالة">🗑</button></div>' : "") + '</div>');
