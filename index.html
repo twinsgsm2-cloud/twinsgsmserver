@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://*.web.app; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<script src="security.js?v=2026.12.06-r3"></script>
-  <script src="theme.js?v=2026.12.06-r3"></script>
+<script src="security.js?v=2026.12.07-r1"></script>
+  <script src="theme.js?v=2026.12.07-r1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TWINS GSM | حلول السوفت وير والشبكات</title>
   <meta name="description" content="TWINS GSM — مركز متخصص في صيانة سوفت وير الموبايلات، فك الحمايات، إصلاح الشبكات، وتوفير أدوات GSM للمحترفين." />
@@ -15,13 +15,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="" id="ogImage" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="logo-tile-64.png?v=2026.12.06-r3" type="image/png" />
-<link rel="apple-touch-icon" href="logo-tile-192.png?v=2026.12.06-r3" />
+  <link rel="icon" href="logo-tile-64.png?v=2026.12.07-r1" type="image/png" />
+<link rel="apple-touch-icon" href="logo-tile-192.png?v=2026.12.07-r1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2026.12.06-r3" />
-  <link rel="stylesheet" href="modern.css?v=2026.12.06-r3" />
+  <link rel="stylesheet" href="styles.css?v=2026.12.07-r1" />
+  <link rel="stylesheet" href="modern.css?v=2026.12.07-r1" />
+  <link rel="stylesheet" href="home-server.css?v=2026.12.07-r1" />
 </head>
 <body>
   <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
@@ -42,10 +43,10 @@
       </a>
 
       <nav class="main-nav" id="mainNav" aria-label="القائمة الرئيسية">
-        <a href="#services" data-cms="nav_services">الخدمات</a>
-        <a href="#work" data-cms="nav_work">أعمالنا</a>
+        <a href="#server" class="nav-server">السيرفر</a>
         <a href="#tools" data-cms="nav_tools">الأدوات</a>
-        <a href="server.html">السيرفر</a>
+        <a href="#work" data-cms="nav_work">أعمالنا</a>
+        <a href="#services" data-cms="nav_services">خدمات أخرى</a>
         <a href="#reviews" data-cms="nav_reviews">الآراء</a>
         <a href="#contact" data-cms="nav_contact">تواصل معنا</a>
       </nav>
@@ -69,21 +70,21 @@
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="pulse"></span> <span data-cms="hero_eyebrow">متخصصون في السوفت وير والـ GSM</span></div>
-          <h1><span data-cms="hero_title1">نعيد جهازك</span><br /><span class="accent" data-cms="hero_title2">للحياة من جديد</span></h1>
+          <div class="eyebrow"><span class="pulse"></span> <span data-cms="hero_eyebrow">سيرفر TWINS GSM — اشتراك واحد لكل الأدوات</span></div>
+          <h1><span data-cms="hero_title1">كل أدوات الـ GSM</span><br /><span class="accent" data-cms="hero_title2">في اشتراك واحد</span></h1>
           <p class="hero-lead" data-cms="hero_lead">
-            من الشاشة السوداء والـ Bootloop لفك الحمايات وإصلاح الشبكة…
-            خبرة عملية وحلول مجربة مع ضمان وحفظ كامل لبياناتك.
+            اشترك في سيرفر TWINS GSM واستخدم أدوات الـ FRP وفك الحمايات والفلاشات والـ IMEI من مكان واحد،
+            ودعم فني مباشر على واتساب في أي وقت.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" id="heroBrowse" href="#services">
-              <span data-cms="hero_cta1">ابدأ التصفح</span> <span aria-hidden="true">↓</span>
+            <a class="btn btn-primary" id="heroBrowse" href="#server">
+              <span data-cms="hero_cta1">شوف الباقات</span> <span aria-hidden="true">↓</span>
             </a>
-            <a class="btn btn-ghost" href="#work" data-cms="hero_cta2">شاهد أعمالنا</a>
+            <a class="btn btn-ghost" href="server.html" data-cms="hero_cta2">تفاصيل السيرفر</a>
           </div>
           <div class="hero-trust">
             <div class="avatars" aria-hidden="true"><span>A</span><span>M</span><span>T</span><span>+</span></div>
-            <p><strong data-cms="hero_trust_num">+502</strong> <span data-cms="hero_trust_text">جهاز تم إصلاحه بنجاح</span><br /><small data-cms="hero_trust_sub">ثقة عملائنا في كل مكان</small></p>
+            <p><strong data-cms="hero_trust_num">+502</strong> <span data-cms="hero_trust_text">عملية تمت بنجاح على السيرفر</span><br /><small data-cms="hero_trust_sub">ثقة عملائنا في كل مكان</small></p>
           </div>
         </div>
 
@@ -177,29 +178,40 @@
     <!-- Quick actions -->
     <section class="quick" aria-label="اختصارات سريعة">
       <div class="container quick-grid">
-        <a class="quick-tile" href="#contact"><span>🛠</span><b>اطلب صيانة</b><small>شخّص جهازك واعرف الحل</small></a>
+        <a class="quick-tile pro" href="#server"><span>🖥</span><b>اشترك في السيرفر</b><small>كل الأدوات في اشتراك واحد</small></a>
         <a class="quick-tile" href="#tools" data-open-tab="free"><span>⬇</span><b>تحميل أدوات</b><small>أدوات مجانية للأعضاء</small></a>
-        <a class="quick-tile pro" href="#tools" data-open-tab="pro"><span>👑</span><b>عضوية PRO</b><small>أدوات وحسابات حصرية</small></a>
-        <a class="quick-tile" href="account.html"><span>👤</span><b>حسابي</b><small>طلباتك وتحميلاتك</small></a>
+        <a class="quick-tile" href="#tools" data-open-tab="pro"><span>👑</span><b>عضوية PRO</b><small>أدوات وحسابات حصرية</small></a>
+        <a class="quick-tile" href="#contact"><span>🛠</span><b>اطلب صيانة</b><small>شخّص جهازك واعرف الحل</small></a>
+      </div>
+    </section>
+
+    <!-- Server (main focus) -->
+    <section class="section srv-home" id="server" data-section="server">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-label">SERVER / السيرفر</span>
+            <h2 id="srvTitle">سيرفر TWINS GSM</h2>
+          </div>
+          <p id="srvSub">كل أدوات السوفت وير في اشتراك واحد، ودعم فني مباشر على واتساب.</p>
+        </div>
+        <ul class="srv-feats" aria-label="مميزات السيرفر">
+          <li><span>⚡</span><b>أدوات محدّثة</b><small>FRP وفك حمايات وفلاشات وIMEI</small></li>
+          <li><span>💬</span><b>دعم على واتساب</b><small>رد سريع وحل مع الاشتراك</small></li>
+          <li><span>✅</span><b>نتائج مجرّبة</b><small>عمليات فعلية من مشتركين</small></li>
+          <li><span>🚀</span><b>تفعيل سريع</b><small>بعد الدفع على طول</small></li>
+        </ul>
+        <div class="srv-plans" id="srvPlans" aria-live="polite"></div>
+        <div class="srv-actions">
+          <a class="btn btn-primary" href="server.html">كل تفاصيل السيرفر والأدوات</a>
+          <a class="btn btn-ghost" id="srvWa" href="#" target="_blank" rel="noopener noreferrer">اسأل على واتساب</a>
+        </div>
+        <p class="srv-note" id="srvNote"></p>
       </div>
     </section>
 
     <section class="stats" id="stats" data-section="stats" aria-label="أرقامنا">
       <div class="container stats-grid" id="statsGrid"></div>
-    </section>
-
-    <!-- Services -->
-    <section class="section" id="services" data-section="services">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="section-label" data-cms="sec_services_label">SERVICES / خدماتنا</span>
-            <h2 data-cms="sec_services_title">كل ما يخص السوفت وير في مكان واحد</h2>
-          </div>
-          <p data-cms="sec_services_sub">حلول دقيقة لكل عطل، من إصلاح النظام إلى استرجاع الجهاز للشبكة بدون تعقيد.</p>
-        </div>
-        <div class="cards-grid" id="servicesGrid"></div>
-      </div>
     </section>
 
     <!-- Why us / steps -->
@@ -267,6 +279,20 @@
 
         <div class="tools-grid" id="toolsGrid"></div>
         <p class="tools-empty" id="toolsEmpty" hidden>مفيش أدوات مطابقة لبحثك. جرّب كلمة تانية.</p>
+      </div>
+    </section>
+
+    <!-- Services (compact) -->
+    <section class="section services-mini" id="services" data-section="services">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-label" data-cms="sec_services_label">MORE / خدمات أخرى</span>
+            <h2 data-cms="sec_services_title">خدمات صيانة تانية</h2>
+          </div>
+          <p data-cms="sec_services_sub">بجانب السيرفر، بنقدم كمان صيانة السوفت وير للأجهزة.</p>
+        </div>
+        <div class="cards-grid services-compact" id="servicesGrid"></div>
       </div>
     </section>
 
@@ -350,17 +376,18 @@
   </div>
 
   <!-- Firebase (compat SDK) — عدّل firebase-config.js قبل النشر -->
-  <script src="firebase-config.js?v=2026.12.06-r3"></script>
+  <script src="firebase-config.js?v=2026.12.07-r1"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics-compat.js"></script>
 
-  <script src="data.js?v=2026.12.06-r3"></script>
-  <script src="app.js?v=2026.12.06-r3"></script>
-  <script src="comments.js?v=2026.12.06-r3" defer></script>
-  <script src="twins-extra.js?v=2026.12.06-r3"></script>
-  <script src="pro-tab.js?v=2026.12.06-r3" defer></script>
-  <script src="modern.js?v=2026.12.06-r3" defer></script>
+  <script src="data.js?v=2026.12.07-r1"></script>
+  <script src="server-data.js?v=2026.12.07-r1"></script>
+  <script src="app.js?v=2026.12.07-r1"></script>
+  <script src="comments.js?v=2026.12.07-r1" defer></script>
+  <script src="twins-extra.js?v=2026.12.07-r1"></script>
+  <script src="pro-tab.js?v=2026.12.07-r1" defer></script>
+  <script src="modern.js?v=2026.12.07-r1" defer></script>
 </body>
 </html>

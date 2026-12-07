@@ -3,6 +3,9 @@
   "use strict";
 
   var D = window.TWINS_DATA || {};
+  var SD = window.TWINS_SERVER_DEFAULTS || { settings: {}, plans: [] };
+  D.serverPlans = (SD.plans || []).slice();
+  D.serverSettings = SD.settings || {};
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -231,6 +234,16 @@
       });
     });
 
+    var plansTask = fb.db.collection("serverPlans").get().then(function (snap) {
+      var list = snap.docs.map(function (doc, i) { var x = doc.data() || {}; x._id = doc.id; if (typeof x.order !== "number") x.order = i; return x; })
+        .filter(function (x) { return x.active !== false; });
+      if (snap.size) D.serverPlans = list.sort(byOrder);
+    }).catch(function () { /* استخدم الباقات الاحتياطية */ });
+
+    var serverSettingsTask = fb.db.doc("site/server").get().then(function (doc) {
+      if (doc.exists) D.serverSettings = Object.assign({}, D.serverSettings, doc.data() || {});
+    }).catch(function () { /* استخدم الإعدادات الاحتياطية */ });
+
     var contactTask = fb.db.doc("site/contact").get().then(function (doc) {
       if (doc.exists) D.contact = Object.assign({}, D.contact, doc.data() || {});
     }).catch(function () { /* استخدم البيانات المحلية */ });
@@ -243,7 +256,7 @@
       }
     }).catch(function () { /* استخدم الكاش أو الافتراضي */ });
 
-    return Promise.all(tasks.concat([contactTask, settingsTask])).then(function () {
+    return Promise.all(tasks.concat([contactTask, settingsTask, plansTask, serverSettingsTask])).then(function () {
       return resolveToolFiles();
     }).then(function () {
       renderAll();
@@ -317,6 +330,48 @@
     if (!grid) return;
     grid.innerHTML = (D.stats || []).map(function (s, i) {
       return '<div class="stat reveal" style="transition-delay:' + (i * 70) + 'ms"><b>' + esc(s.value) + '</b><span>' + esc(s.label) + '</span></div>';
+    }).join("");
+  }
+
+  /* ================= Server plans (القسم الرئيسي) ================= */
+
+  function renderServerPlans() {
+    var grid = $("#srvPlans");
+    if (!grid) return;
+    var st = D.serverSettings || {};
+    var plans = (D.serverPlans || []).filter(function (p) { return p && p.active !== false; });
+    var contact = D.contact || {};
+    var m = String(contact.whatsapp || "").match(/wa\.me\/(\d{6,15})/);
+    var wa = m ? m[1] : "";
+    function waLink(text) { return wa ? "https://wa.me/" + wa + (text ? "?text=" + encodeURIComponent(text) : "") : "server.html"; }
+
+    var t = $("#srvTitle"), s = $("#srvSub"), n = $("#srvNote"), w = $("#srvWa");
+    if (t && st.heroTitle) t.textContent = st.heroTitle;
+    if (s && st.heroSub) s.textContent = st.heroSub;
+    if (n) n.textContent = st.notice || "";
+    if (w) { w.href = waLink("عايز أستفسر عن سيرفر TWINS GSM"); w.hidden = !wa; }
+
+    if (!plans.length) {
+      grid.innerHTML = '<div class="srv-empty">الباقات هتظهر هنا قريباً.</div>';
+      return;
+    }
+
+    grid.innerHTML = plans.map(function (p, i) {
+      var price = Number(p.price) || 0;
+      var cur = p.currency === "EGP" ? "EGP" : "USD";
+      var perks = String(p.perks || "").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var hot = !!p.featured;
+      var msg = "عايز أشترك في سيرفر TWINS GSM - باقة " + (p.name || "") + (price > 0 ? " - " + price + (cur === "EGP" ? " ج.م" : "$") : "");
+      return '<article class="srv-plan reveal' + (hot ? ' hot' : '') + '" style="transition-delay:' + (i * 70) + 'ms">' +
+        (hot ? '<span class="srv-badge">' + esc(p.badge || "الأكثر طلباً") + '</span>' : (p.badge ? '<span class="srv-badge">' + esc(p.badge) + '</span>' : '')) +
+        '<h3>' + esc(p.name || "باقة") + '</h3>' +
+        (Number(p.months) > 0 && String(p.name || "").indexOf(String(p.months)) < 0 ? '<span class="srv-dur">' + esc(p.months) + ' شهر</span>' : '') +
+        (price > 0
+          ? '<div class="srv-price">' + (cur === "EGP" ? esc(price) + '<small>ج.م</small>' : '$' + esc(price) + '<small>USD</small>') + '</div>'
+          : '<div class="srv-price ask">اسأل عن السعر</div>') +
+        (perks.length ? '<ul class="srv-perks">' + perks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') +
+        '<a class="btn ' + (hot ? 'btn-primary' : 'btn-ghost') + '" href="' + esc(waLink(msg)) + '"' + (wa ? ' target="_blank" rel="noopener noreferrer"' : '') + '>اشترك الآن</a>' +
+        '</article>';
     }).join("");
   }
 
@@ -762,6 +817,7 @@
   function renderAll() {
     initContact();
     renderStats();
+    renderServerPlans();
     renderServices();
     renderSteps();
     renderWork();

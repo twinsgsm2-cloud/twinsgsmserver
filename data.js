@@ -22,10 +22,7 @@ window.TWINS_DATA = {
   services: [
     { icon: "bolt", title: "إحياء الأجهزة العالقة", desc: "حل مشكلة الـ Bootloop والريستارت التلقائي وتفليش الروم الرسمي بأمان تام.", tag: "Bootloop" },
     { icon: "lock", title: "فك الحمايات والأقفال", desc: "تخطي حسابات Google وMi Account وHuawei ID ورموز الشاشة مع الحفظ حيثما أمكن.", tag: "FRP & Locks" },
-    { icon: "globe", title: "التعريب وتغيير التوجيه", desc: "تحويل الأجهزة المستوردة لدعم الشبكات العربية و VoLTE و 5G بكفاءة.", tag: "CSC" },
-    { icon: "signal", title: "إصلاح مشاكل الشبكة والـ IMEI", desc: "تشخيص واصلاح السيريال وفقدان الشبكة وخطوط IMEI للعودة للعمل.", tag: "GSM / IMEI" },
-    { icon: "laptop", title: "صيانة عن بُعد", desc: "نصلح هاتفك وأنت في بيتك بربطه بالكمبيوتر عبر كابل USB وبرامج اتصال آمنة.", tag: "Remote" },
-    { icon: "shield", title: "استعادة البيانات", desc: "إنقاذ صورك وملفاتك قبل التفليش أو أثناء إصلاح النظام بأقل تدخل ممكن.", tag: "Data" }
+    { icon: "signal", title: "إصلاح مشاكل الشبكة والـ IMEI", desc: "تشخيص واصلاح السيريال وفقدان الشبكة وخطوط IMEI للعودة للعمل.", tag: "GSM / IMEI" }
   ],
 
   steps: [
