@@ -478,7 +478,17 @@
     }).catch(function (e) {
       if (e && (e.code === "auth/popup-blocked")) return auth.signInWithRedirect(p);
       if (e && e.code === "auth/popup-closed-by-user") return;
-      show(e && e.code === "auth/operation-not-allowed" ? "فعّل Google من Firebase Console ← Authentication." : "تعذّر الدخول بحساب Google.");
+      var code = (e && e.code) || "unknown";
+      var msgs = {
+        "auth/operation-not-allowed": "فعّل Google من Firebase Console ← Authentication.",
+        "auth/unauthorized-domain": "الدومين ده مش مضاف في Authentication ← Settings ← Authorized domains: " + location.hostname,
+        "auth/invalid-api-key": "مفتاح Firebase غير صحيح. راجع firebase-config.js.",
+        "auth/network-request-failed": "تعذر الاتصال. تأكد من الإنترنت.",
+        "permission-denied": "تسجيل الدخول نجح لكن Firestore رفض الكتابة. انشر firestore.rules وتأكد إن قاعدة Firestore متعملة في المشروع الجديد.",
+        "failed-precondition": "قاعدة Firestore مش متعملة في المشروع. أنشئها من Firebase Console ← Firestore Database."
+      };
+      console.error("Google sign-in error:", e);
+      show((msgs[code] || "تعذّر الدخول بحساب Google.") + " (" + code + ")");
     });
   });
 })();
