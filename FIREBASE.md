@@ -2,7 +2,7 @@
 
 الموقع شغال على Firebase **Firestore + Hosting + Analytics** فقط. الأدوات بتتنزّل من مجلد `tools/` اللي اترفع مع الموقع على Hosting — **بدون أي دفع**.
 
-> ✅ `firebase-config.js` و`.firebaserc` معبّأين بمشروع **twins-gsm**.
+> ✅ `firebase-config.js` و`.firebaserc` معبّأين بمشروع **twinsgsmserver**.
 
 ## 1) المطلوب تفعيله في Firebase Console
 
@@ -14,7 +14,7 @@
 
 ## 2) نشر القواعد
 
-افتح https://console.firebase.google.com/project/twins-gsm/firestore/rules
+افتح https://console.firebase.google.com/project/twinsgsmserver/firestore/rules
 والصق محتوى ملف `firestore.rules` عندك، ثم **Publish**.
 
 أو:
@@ -22,7 +22,7 @@
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase use twins-gsm
+firebase use twinsgsmserver
 firebase deploy --only firestore:rules
 ```
 
@@ -71,7 +71,7 @@ firebase deploy --only firestore:rules
 1. ضع ملف الأداة داخل مجلد `tools/` في المشروع.
 2. في مستند الأداة اكتب `file` = `tools/اسم-الملف.zip`.
 3. انشر الموقع — الرابط هيبقى:
-   `https://twins-gsm.web.app/tools/اسم-الملف.zip`
+   `https://twinsgsmserver.web.app/tools/اسم-الملف.zip`
 
 تقدر كمان تكتب رابط خارجي مباشر في `file` (مثلاً GitHub Releases).
 
@@ -115,7 +115,7 @@ firebase deploy --only firestore:rules
 firebase deploy --only hosting
 ```
 
-الرابط: `https://twins-gsm.web.app`
+الرابط: `https://twinsgsmserver.web.app`
 
 ## Analytics
 

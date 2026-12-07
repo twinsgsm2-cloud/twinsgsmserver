@@ -58,7 +58,7 @@
         var err = body.querySelector("#proErr");
         err.textContent = "تعذّر تحميل العضوية" + (e && e.code ? " (" + e.code + ")" : "") + " — " +
           (e && e.code === "permission-denied"
-            ? "انشر firestore.rules على twins-gsm وتأكد إنك مسجل دخول."
+            ? "انشر firestore.rules على twinsgsmserver وتأكد إنك مسجل دخول."
             : (e && e.message ? e.message : "حاول تاني."));
       });
   }

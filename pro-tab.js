@@ -44,7 +44,7 @@
         if (me !== token) return;
         console.error("[TWINS_PRO_TAB] load failed:", e);
         lock("⚠️", "تعذّر تحميل المحتوى", e && e.code === "permission-denied"
-          ? "الصلاحيات رفضت القراءة (" + e.code + "). انشر firestore.rules على twins-gsm وتأكد من تأكيد الإيميل."
+          ? "الصلاحيات رفضت القراءة (" + e.code + "). انشر firestore.rules على twinsgsmserver وتأكد من تأكيد الإيميل."
           : (e && e.message ? e.message : "حاول تاني بعد شوية."), "");
       });
   }

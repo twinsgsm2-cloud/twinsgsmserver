@@ -2,11 +2,12 @@
    TWINS GSM — Firebase config (مفعّل)
    ============================================================ */
 window.TWINS_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAHiHM0IllEk10bOnct2sFqnRlxp5d0VtI",
-  authDomain: "twins-gsm.firebaseapp.com",
-  projectId: "twins-gsm",
-  storageBucket: "twins-gsm.firebasestorage.app",
-  messagingSenderId: "84833219434",
-  appId: "1:84833219434:web:c1da37dd56379c6e86eb13",
-  measurementId: "G-VLK4LGY5EC"
+  apiKey: "AIzaSyBOeI9XxnCb8g93mJK97Ybl6gHH9MPitPw",
+  authDomain: "twinsgsmserver.firebaseapp.com",
+  databaseURL: "https://twinsgsmserver-default-rtdb.firebaseio.com",
+  projectId: "twinsgsmserver",
+  storageBucket: "twinsgsmserver.firebasestorage.app",
+  messagingSenderId: "312162096862",
+  appId: "1:312162096862:web:67b31c35042685a83b144f",
+  measurementId: "G-ZX582B7V2D"
 };

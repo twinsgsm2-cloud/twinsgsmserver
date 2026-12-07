@@ -4,13 +4,13 @@
 
 ## الترتيب اللي لازم يتعمل (مهم جداً)
 
-1. **انشر قواعد Firestore** على مشروع `twins-gsm` (مش كافي ترفع الملف على GitHub Pages / Hosting):
-   - افتح https://console.firebase.google.com/project/twins-gsm/firestore/rules
+1. **انشر قواعد Firestore** على مشروع `twinsgsmserver` (مش كافي ترفع الملف على GitHub Pages / Hosting):
+   - افتح https://console.firebase.google.com/project/twinsgsmserver/firestore/rules
    - الصق محتوى `firestore.rules` واضغط **Publish**، أو:
      ```bash
      npm install -g firebase-tools
      firebase login
-     firebase use twins-gsm
+     firebase use twinsgsmserver
      firebase deploy --only firestore:rules
      ```
    - رفع الموقع بـ GitHub Pages (`static.yml`) بينشر الملفات الثابتة بس، **مش القواعد**.

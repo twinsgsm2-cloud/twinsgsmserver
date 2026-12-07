@@ -59,7 +59,7 @@
     }).catch(function (e) {
       if (e && e.code === "permission-denied") {
         console.error("[TWINS_REDEEM] permission-denied:", e);
-        throw new Error("الصلاحيات رفضت التفعيل. تأكد من نشر firestore.rules على مشروع twins-gsm، وتأكيد الإيميل، وإن الكود مش مستخدم قبل كده.");
+        throw new Error("الصلاحيات رفضت التفعيل. تأكد من نشر firestore.rules على مشروع twinsgsmserver، وتأكيد الإيميل، وإن الكود مش مستخدم قبل كده.");
       }
       throw e;
     });
