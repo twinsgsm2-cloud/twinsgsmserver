@@ -39,6 +39,7 @@
         '<label>تاريخ الانتهاء<input type="date" id="mExp" value="' + ymd(e) + '"></label>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="btn btn-ghost btn-sm" data-add="30">+30 يوم</button><button type="button" class="btn btn-ghost btn-sm" data-add="90">+90 يوم</button><button type="button" class="btn btn-ghost btn-sm" data-add="365">+سنة</button></div>' +
         '<label><input type="checkbox" id="mActive"> العضوية مفعّلة</label>' +
+        (m.level === 'pro' ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="btn btn-ghost btn-sm" id="mSuspend">' + (m.active === false ? '▶ تفعيل العضوية' : '⏸ إيقاف العضوية فوراً') + '</button><button type="button" class="btn btn-ghost btn-sm" id="mRevoke">🗑 سحب العضوية (مسح)</button></div>' : '') +
         '<label>ملاحظة (خاصة بيك)<textarea id="mNote" rows="2"></textarea></label>' +
         '<div class="detail-box" id="mDetail">جاري تحميل التفاصيل…</div><div class="danger-zone"><b>إجراءات الحساب</b><div><button type="button" class="btn btn-ghost btn-sm" id="mBlock">' + (u.blocked ? "فك الحظر" : "حظر الحساب") + '</button><button type="button" class="btn btn-ghost btn-sm" id="mReset">إعادة تعيين الباسورد</button><button type="button" class="btn btn-ghost btn-sm" id="mPartner">تعيين كشريك أدمن</button><button type="button" class="btn btn-ghost btn-sm" id="mDelete">حذف الحساب</button></div></div>' +
         '<div class="modal-actions"><button class="btn btn-primary" id="mSave" type="button">حفظ</button><button class="btn btn-ghost" id="mCancel" type="button">إلغاء</button></div>');
@@ -63,6 +64,13 @@
           var nb = !u.blocked;
           A.col("users").doc(uid).set({ blocked: nb, blockedAt: ts }, { merge: true }).then(function () { return nb ? A.col("memberships").doc(uid).set({ active: false }, { merge: true }) : null; }).then(function () { A.log(nb ? "block" : "unblock", em, ""); done(nb ? "تم حظر الحساب" : "تم فك الحظر"); }).catch(bad);
         }
+        if (id === "mSuspend") {
+          var na = m.active === false;
+          A.col("memberships").doc(uid).set({ active: na, updatedAt: ts }, { merge: true }).then(function () { A.log("membership", u.email, na ? "تفعيل" : "إيقاف"); done(na ? "تم تفعيل العضوية" : "تم إيقاف العضوية"); }).catch(bad);
+        }
+        if (id === "mRevoke") A.confirm("سحب العضوية؟", "هتتمسح عضوية PRO بتاعة " + em + " نهائياً وهيفقد الوصول للمحتوى الحصري فوراً.", { ok: "سحب ومسح" }).then(function (ok) {
+          if (ok) A.col("memberships").doc(uid).delete().then(function () { A.log("membership", u.email, "سحب ومسح"); done("تم سحب العضوية"); }).catch(bad);
+        });
         if (id === "mReset") firebase.auth().sendPasswordResetEmail(u.email).then(function () { A.toast("اتبعت رابط إعادة التعيين"); }).catch(bad);
         if (id === "mPartner") A.confirm("تعيين شريك؟", em + " هيدخل لوحة التحكم (لازم أنت الأدمن الأساسي).", { ok: "تعيين" }).then(function (ok) { if (ok) A.col("admins").doc(em).set({ email: em, active: true, createdAt: ts }).then(function () { A.log("partner", em, ""); A.toast("تم التعيين"); }).catch(bad); });
         if (id === "mDelete") A.confirm("حذف الحساب نهائياً؟", "هتتمسح بيانات " + em + " وطلباته وتحميلاته وعضويته، ويتحظر. (حذف تسجيل الدخول نفسه من Firebase Console ← Authentication).", { ok: "حذف نهائي" }).then(function (ok) {

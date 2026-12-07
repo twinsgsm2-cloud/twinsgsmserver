@@ -251,7 +251,7 @@
       }).join("");
       var list = docs.filter(function (c) {
         if (filter !== "all" && state(c) !== filter) return false;
-        return !q || [c.name, c.phone, c.plan].join(" ").toLowerCase().indexOf(q) > -1;
+        return !q || [c.name, c.phone, c.plan, c.email].join(" ").toLowerCase().indexOf(q) > -1;
       });
       var box = $("#scList");
       if (!docs.length) { box.innerHTML = '<div class="empty-state">مفيش مشتركين لسه. اضغط «+ إضافة مشترك».</div>'; return; }
@@ -259,13 +259,13 @@
       box.innerHTML = list.map(function (c) {
         var st = state(c), href = waHref(c, remindText(c)), pays = (c.payments || []).length;
         return '<article class="sc-row ' + st + '" data-id="' + esc(c._id) + '">' +
-          '<div class="sc-id"><b>' + esc(c.name || "—") + '</b>' + (c.phone ? '<small dir="ltr">' + esc(c.phone) + '</small>' : "") + (c.plan ? '<span class="sc-plan">' + esc(c.plan) + '</span>' : "") + '</div>' +
+          '<div class="sc-id"><b>' + esc(c.name || "—") + '</b>' + (c.phone ? '<small dir="ltr">' + esc(c.phone) + '</small>' : "") + (c.email ? '<small dir="ltr">' + (c.grantPro === false ? "" : "👑 ") + esc(c.email) + '</small>' : "") + (c.plan ? '<span class="sc-plan">' + esc(c.plan) + '</span>' : "") + '</div>' +
           '<div class="sc-period"><span>' + esc(fmtD(c.periodStart || c.startAt)) + ' ← ' + esc(fmtD(c.endAt)) + '</span><div class="sc-bar"><i style="width:' + progress(c) + '%"></i></div><small>' + esc(remainText(c)) + '</small></div>' +
           '<div class="sc-money"><b>' + esc(money(paid(c))) + '</b><small>' + pays + ' دفعة</small></div>' +
           '<div class="sc-act">' + pill(st) + '<div class="sc-btns">' +
           '<button class="btn btn-primary btn-sm" data-a="renew">تجديد</button>' +
           (href ? '<a class="btn btn-ghost btn-sm" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + (st === "soon" || st === "expired" ? "تذكير" : "واتساب") + '</a>' : "") +
-          '<button class="icon-btn" data-a="log" title="سجل المدفوعات">' + svg("money") + '</button>' +
+          (c.email ? '<button class="icon-btn" data-a="unpro" title="سحب PRO من الموقع">👑✕</button>' : "") + '<button class="icon-btn" data-a="log" title="سجل المدفوعات">' + svg("money") + '</button>' +
           '<button class="icon-btn" data-a="edit" title="تعديل">✎</button>' +
           '<button class="icon-btn danger" data-a="del" title="حذف">🗑</button></div></div></article>';
       }).join("");
@@ -273,6 +273,30 @@
 
     function byId(id) { return docs.filter(function (d) { return d._id === id; })[0]; }
     function dateField(id, label, v) { return '<div class="form-field"><label for="' + id + '">' + label + '</label><input type="date" id="' + id + '" value="' + esc(v || "") + '" /></div>'; }
+
+    /* منح PRO في الموقع بنفس مدة اشتراك السيرفر (بيتربط بحساب العضو عن طريق الإيميل) */
+    function grantPro(email, endIso, name) {
+      email = String(email || "").trim();
+      if (!email) return Promise.resolve({ ok: false, why: "noemail" });
+      var low = email.toLowerCase();
+      return A.col("users").where("email", "==", low).get().then(function (s) {
+        return s.empty && low !== email ? A.col("users").where("email", "==", email).get() : s;
+      }).then(function (s) {
+        if (s.empty) return { ok: false, why: "nouser" };
+        var uid = s.docs[0].id, ref = A.col("memberships").doc(uid);
+        return ref.get().then(function (m) {
+          var old = m.exists ? m.data() : null, oldExp = old && old.expiresAt && old.expiresAt.toDate ? old.expiresAt.toDate() : null;
+          var exp = new Date(endIso + "T23:59:59");
+          if (oldExp && oldExp > exp && old.active === true) exp = oldExp;
+          var doc = { email: low, name: name || (old && old.name) || "", level: "pro", active: true, expiresAt: firebase.firestore.Timestamp.fromDate(exp), updatedAt: firebase.firestore.FieldValue.serverTimestamp(), note: "مع اشتراك السيرفر" };
+          if (!old || !old.startAt) doc.startAt = firebase.firestore.FieldValue.serverTimestamp();
+          return ref.set(doc, { merge: true }).then(function () { A.log("membership", low, "pro حتى " + iso(exp) + " (مع اشتراك السيرفر)"); return { ok: true }; });
+        });
+      });
+    }
+    function proMsg(r) {
+      return r.ok ? " + تم تفعيل PRO في الموقع" : (r.why === "nouser" ? " — بس مفيش حساب بالإيميل ده في الموقع (لازم يسجّل ويأكد إيميله، وبعدها اضغط ✎ تعديل ← حفظ)" : "");
+    }
 
     /* نموذج إضافة / تعديل */
     function openForm(c) {
@@ -284,6 +308,8 @@
       var box = A.modal.open('<h3>' + (edit ? "تعديل مشترك" : "إضافة مشترك") + '</h3><form id="scForm"><div class="form-grid">' +
         '<div class="form-field full"><label for="cf_name">اسم العميل *</label><input type="text" id="cf_name" value="' + esc(c.name || "") + '" required /></div>' +
         '<div class="form-field"><label for="cf_phone">رقم واتساب</label><input type="text" id="cf_phone" dir="ltr" value="' + esc(c.phone || "") + '" placeholder="01XXXXXXXXX" /></div>' +
+        '<div class="form-field full"><label for="cf_email">إيميل حسابه في الموقع</label><input type="email" id="cf_email" dir="ltr" value="' + esc(c.email || "") + '" placeholder="name@gmail.com" /></div>' +
+        '<div class="form-field full"><label><input type="checkbox" id="cf_pro" ' + (c.grantPro === false ? "" : "checked") + ' /> 👑 امنحه PRO في الموقع بنفس مدة الاشتراك (لازم يكون سجّل بنفس الإيميل)</label></div>' +
         '<div class="form-field"><label for="cf_plan">الباقة</label><select id="cf_plan">' + planSel + '</select></div>' +
         dateField("cf_start", "تاريخ البداية", start) +
         '<div class="form-field"><label for="cf_months">المدة (شهور)</label><input type="text" inputmode="numeric" dir="ltr" data-num id="cf_months" value="' + esc(c.months || 1) + '" /></div>' +
@@ -316,7 +342,7 @@
         if (!name) { A.toast("اكتب اسم العميل.", true); return; }
         var startV = $("#cf_start", box).value, endV = $("#cf_end", box).value;
         if (!parse(startV) || !parse(endV)) { A.toast("اختار تاريخ البداية والانتهاء.", true); return; }
-        var data = { name: name, phone: $("#cf_phone", box).value.trim(), plan: $("#cf_plan", box).value, months: Math.max(1, num($("#cf_months", box).value)), periodStart: startV, endAt: endV, note: $("#cf_note", box).value.trim() };
+        var data = { name: name, phone: $("#cf_phone", box).value.trim(), plan: $("#cf_plan", box).value, months: Math.max(1, num($("#cf_months", box).value)), periodStart: startV, endAt: endV, note: $("#cf_note", box).value.trim(), email: $("#cf_email", box).value.trim().toLowerCase(), grantPro: $("#cf_pro", box).checked };
         var task;
         if (edit) {
           task = A.col("serverClients").doc(c._id).set(data, { merge: true });
@@ -327,7 +353,8 @@
           data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
           task = A.col("serverClients").add(data);
         }
-        task.then(function () { A.modal.close(); A.toast(edit ? "تم حفظ التعديلات" : "تمت إضافة المشترك"); return reload(); })
+        task.then(function () { return data.grantPro && data.email ? grantPro(data.email, endV, name) : { ok: false, why: "off" }; })
+          .then(function (r) { A.modal.close(); A.toast((edit ? "تم حفظ التعديلات" : "تمت إضافة المشترك") + proMsg(r), r.why === "nouser"); return reload(); })
           .catch(function (er) { A.toast(A.errMsg(er), true); });
       };
     }
@@ -350,7 +377,8 @@
         var m = Math.max(1, num($("#rn_months", box).value)), amt = num($("#rn_amount", box).value), end = iso(addMonths(base, m));
         var pays = (c.payments || []).concat(amt > 0 ? [{ at: iso(today()), amount: amt, currency: $("#rn_cur", box).value, months: m, note: "تجديد" }] : []);
         A.col("serverClients").doc(c._id).set({ endAt: end, periodStart: iso(base), months: m, payments: pays }, { merge: true })
-          .then(function () { A.modal.close(); A.toast("تم التجديد لحد " + fmtD(end)); return reload(); })
+          .then(function () { return c.grantPro !== false && c.email ? grantPro(c.email, end, c.name) : { ok: false, why: "off" }; })
+          .then(function (r) { A.modal.close(); A.toast("تم التجديد لحد " + fmtD(end) + proMsg(r), r.why === "nouser"); return reload(); })
           .catch(function (er) { A.toast(A.errMsg(er), true); });
       };
     }
@@ -375,6 +403,16 @@
       if (a === "edit") openForm(c);
       else if (a === "renew") openRenew(c);
       else if (a === "log") openLog(c);
+      else if (a === "unpro") {
+        A.confirm("سحب PRO؟", "هيتسحب PRO من حساب " + c.email + " في الموقع فوراً (اشتراك السيرفر نفسه مش هيتأثر).", { ok: "سحب PRO" }).then(function (ok) {
+          if (!ok) return;
+          A.col("users").where("email", "==", String(c.email).toLowerCase()).get().then(function (s) {
+            if (s.empty) { A.toast("مفيش حساب بالإيميل ده.", true); return; }
+            return A.col("memberships").doc(s.docs[0].id).delete().then(function () { return A.col("serverClients").doc(c._id).set({ grantPro: false }, { merge: true }); })
+              .then(function () { A.log("membership", c.email, "سحب PRO"); A.toast("تم سحب PRO"); return reload(); });
+          }).catch(function (er) { A.toast(A.errMsg(er), true); });
+        });
+      }
       else if (a === "del") {
         A.confirm("حذف المشترك؟", "هيتحذف «" + c.name + "» وكل سجل مدفوعاته نهائياً.").then(function (ok) {
           if (!ok) return;
