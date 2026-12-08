@@ -1,0 +1,93 @@
+/* TWINS GSM — تخطيط صفحة الحساب الجديد (كمبيوتر: شريط جانبي · موبايل: شريط سفلي) */
+.account-body .theme-btn.floating { display: none; }
+.account-shell { max-width: 1120px; padding-top: 24px; }
+.account-top { margin-bottom: 20px; }
+.account-top h1 { font-size: clamp(22px, 3.2vw, 30px); }
+
+.acc2 { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 22px; align-items: start; }
+.acc2-side { position: sticky; top: 16px; display: grid; gap: 14px; }
+.acc2-side .profile-card { margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 22px 18px; }
+.acc2-nav { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
+.acc2-nav button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: transparent; color: var(--muted); font: 800 14.5px Cairo, sans-serif; cursor: pointer; text-align: start; transition: background .18s, color .18s; }
+.acc2-nav button i { font-style: normal; font-size: 18px; width: 24px; text-align: center; }
+.acc2-nav button:hover { background: rgba(var(--orange-rgb), .08); color: var(--text); }
+.acc2-nav button.active { background: linear-gradient(135deg, var(--orange-2), var(--orange-dark)); color: #1a0d00; box-shadow: 0 6px 18px rgba(var(--orange-rgb), .26); }
+.acc2-nav button:focus-visible { outline: 2px solid rgba(var(--orange-rgb), .6); outline-offset: 2px; }
+
+.acc2-main { min-width: 0; }
+.acc2-pane { display: grid; gap: 16px; animation: acc2In .22s ease both; }
+.acc2-pane[hidden] { display: none; }
+.acc2-pane .account-card { margin: 0; }
+@keyframes acc2In { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* اختصارات */
+.acc2-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.acc2-tiles > * { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: rgba(var(--orange-rgb), .05); color: var(--text); text-align: start; font-family: inherit; cursor: pointer; transition: .18s; text-decoration: none; }
+.acc2-tiles > *:hover { border-color: rgba(var(--orange-rgb), .6); transform: translateY(-2px); }
+.acc2-tiles i { font-style: normal; font-size: 22px; }
+.acc2-tiles b { font-size: 14.5px; }
+.acc2-tiles small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+/* الإعدادات */
+.set-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.set-grid > div { display: grid; gap: 16px; min-width: 0; }
+.set-card { margin: 0; }
+.set-head { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+.set-head > i { font-style: normal; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--orange-soft); font-size: 19px; flex: 0 0 auto; }
+.set-head h2 { margin: 0; font-size: 17px; }
+.set-head p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.set-form .field.compact input[readonly] { opacity: .7; cursor: not-allowed; }
+.set-verify { font-size: 12.5px; font-weight: 800; padding: 9px 12px; border-radius: 11px; margin: 4px 0 14px; }
+.set-verify.ok { color: var(--green); background: rgba(56,211,159,.1); }
+.set-verify.no { color: #ffb86b; background: rgba(var(--orange-rgb), .1); }
+.set-check { display: inline-flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; cursor: pointer; }
+.set-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.set-actions.col { flex-direction: column; align-items: stretch; }
+.set-actions .btn { justify-content: center; }
+.set-hint { color: var(--muted-2); font-size: 12px; line-height: 1.7; }
+.set-danger { color: #ff7b7b; border-color: rgba(255,107,107,.35); }
+.set-danger:hover { background: rgba(255,107,107,.1); }
+.set-note { font-size: 13px; color: var(--muted); line-height: 1.8; }
+.set-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 15px; border: 1px solid var(--line); background: rgba(127,127,127,.06); }
+.set-seg button { border: 0; border-radius: 11px; padding: 11px 6px; background: transparent; color: var(--muted); font: 800 13px Cairo, sans-serif; cursor: pointer; }
+.set-seg button.on { background: var(--orange); color: #1a0d00; }
+.set-info { margin: 0; display: grid; gap: 2px; }
+.set-info > div { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.set-info > div:last-child { border-bottom: 0; }
+.set-info dt { color: var(--muted-2); font-weight: 700; } .set-info dd { margin: 0; font-weight: 800; text-align: end; }
+.set-info code { font-size: 12px; }
+
+/* ---------- موبايل / تابلت ---------- */
+@media (max-width: 900px) {
+  .acc2 { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .acc2-side { position: static; }
+  .set-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .account-shell { padding: 14px 14px 104px; }
+  .account-top { margin-bottom: 14px; gap: 10px; }
+  .account-top .section-label { display: none; }
+  .account-top-actions .btn-ghost { display: none; }
+  .account-card { padding: 18px; border-radius: 18px; }
+
+  /* الملف الشخصي يظهر في الرئيسية بس */
+  .acc2-side .profile-card { display: none; flex-direction: row; justify-content: flex-start; text-align: start; gap: 14px; padding: 16px; }
+  body[data-acc-tab="home"] .acc2-side .profile-card { display: flex; }
+  .acc2-side .profile-card .avatar-big { width: 54px; height: 54px; font-size: 22px; margin: 0; flex: 0 0 auto; }
+
+  /* الشريط السفلي */
+  .acc2-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 80; flex-direction: row; gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; border-width: 1px 0 0; background: var(--surface); background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 -10px 30px rgba(0,0,0,.28); }
+  .acc2-nav button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 8px 2px; font-size: 11px; text-align: center; border-radius: 13px; }
+  .acc2-nav button i { font-size: 19px; width: auto; }
+  .acc2-nav button.active { box-shadow: none; }
+  .acc2-tiles { gap: 10px; }
+  .acc2-tiles > * { padding: 14px; }
+  .set-seg button { font-size: 12px; }
+  .set-actions .btn { flex: 1 1 100%; }
+  .price-table { min-width: 0; }
+  .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .acc2-pane { animation: none; } }
+
+/* وضوح عناوين الحقول في الوضعين الفاتح والداكن */
+.acc2 .field.compact > span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12.5px; font-weight: 800; }

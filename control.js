@@ -867,9 +867,11 @@
     return batch.commit();
   }
 
-  function hubFormHtml(cfg, item) {
-    var d = item ? item.d : {}, on = item ? Object.keys(item.g.present) : ["server"];
+  function hubFormHtml(cfg, item, extra, pool) {
+    var d = item ? item.d : {}, on = item ? Object.keys(item.g.present).concat(extra || []) : ["server"];
     var html = '<h3>' + (item ? "تعديل: " + esc(d.device || d.name || "") : "إضافة جديدة") + '</h3>' +
+      (!item && pool && pool.length ? '<div class="hub-prefill"><label>⤓ أو ابدأ من عنصر موجود (من غير ما تكتب من جديد)</label><select class="cp-in" data-hub-prefill><option value="">— اختار عنصر —</option>' +
+        pool.map(function (i, n) { return '<option value="' + n + '">' + esc(i.d.device || i.d.name || "بدون اسم") + '</option>'; }).join("") + '</select></div>' : "") +
       '<div class="hub-dests"><b>ينشر في:</b>' + cfg.dests.map(function (dst) {
         return '<label class="hub-dest"><input type="checkbox" data-dest="' + dst.k + '"' + (on.indexOf(dst.k) > -1 ? " checked" : "") + ' /><span>' + dst.ico + ' ' + esc(dst.label) + '</span></label>';
       }).join("") + '</div><div class="ctrl-grid">';
@@ -894,11 +896,12 @@
       var counts = {}; cfg.dests.forEach(function (x) { counts[x.k] = items.filter(function (i) { return i.g.present[x.k]; }).length; });
       list.innerHTML =
         '<div class="hub-bar"><button class="btn btn-primary btn-sm" type="button" data-hub-add>' + cfg.addLabel + '</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-hub-import title="انسخ عناصر موجودة لمكان تاني من غير ما تكتبها من جديد">⤓ استيراد من مكان آخر</button>' +
         '<input class="cp-in" type="search" placeholder="ابحث بالاسم..." data-hub-q />' +
         '<select class="cp-in" data-hub-f><option value="all">كل الأماكن (' + items.length + ')</option>' +
         cfg.dests.map(function (x) { return '<option value="' + x.k + '">' + esc(x.label) + ' (' + counts[x.k] + ')</option>'; }).join("") +
         '</select></div><p class="hub-help">كل عنصر ليه أزرار صغيرة: اضغط على المكان عشان <b>تنشره</b> فيه أو <b>تشيله</b> منه بضغطة واحدة. التعديل بيتزامن في كل الأماكن.</p>' +
-        '<div class="hub-rows"></div>';
+        '<div class="hub-import" hidden></div><div class="hub-rows"></div>';
       var rows = $(".hub-rows", list);
 
       function paint() {
@@ -927,8 +930,15 @@
       function done(msg) { toast(msg); renderHub(secId); }
       function fail(e) { toast("خطأ: " + (e && e.message ? e.message : e)); }
 
-      function openForm(item) {
-        form.innerHTML = hubFormHtml(cfg, item);
+      function openForm(item, extra) {
+        form.innerHTML = hubFormHtml(cfg, item, extra, items);
+        var pf = $("[data-hub-prefill]", form);
+        if (pf) pf.addEventListener("change", function () {
+          var it = items[+pf.value]; if (!it) return;
+          var more = cfg.dests.map(function (x) { return x.k; }).filter(function (k) { return !it.g.present[k]; });
+          openForm(it, more.indexOf("pro") > -1 ? ["pro"] : more.slice(0, 1));
+          toast("اتملت البيانات من العنصر الموجود — راجع الأماكن واضغط «حفظ ونشر».");
+        });
         form.dataset.gid = item ? item.g.gid : "";
         if (!item) { var o = $("#f_order", form); if (o) o.value = maxOrder + 1; }
         function sync() {
@@ -942,8 +952,46 @@
         form.scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
+      var imp = $(".hub-import", list);
+      function openImport() {
+        var firstMissing = cfg.dests[cfg.dests.length - 1].k;
+        function draw(target) {
+          var pool = items.filter(function (i) { return !i.g.present[target]; });
+          var dst = cfg.dests.filter(function (x) { return x.k === target; })[0];
+          imp.innerHTML = '<div class="hub-imp-head"><b>⤓ استيراد إلى:</b>' +
+            cfg.dests.map(function (x) { return '<label class="hub-dest"><input type="radio" name="impT" value="' + x.k + '"' + (x.k === target ? " checked" : "") + ' /><span>' + x.ico + " " + esc(x.label) + '</span></label>'; }).join("") +
+            '<button type="button" class="icon-btn" data-imp-close title="إغلاق">✕</button></div>' +
+            (pool.length
+              ? '<p class="hub-help">اختار العناصر اللي عايز تظهرها كمان في «' + esc(dst.label) + '». بياناتها وصورها بتتنسخ تلقائياً من غير ما تكتب حاجة.</p>' +
+                '<label class="hub-imp-all"><input type="checkbox" data-imp-all /> تحديد الكل (' + pool.length + ')</label><div class="hub-imp-list">' +
+                pool.map(function (i, n) {
+                  var im = i.d.after || i.d.image || i.d.before, nm = i.d.device || i.d.name || "بدون اسم";
+                  return '<label class="hub-imp-item"><input type="checkbox" data-imp="' + n + '" />' +
+                    (im ? '<img class="thumb" src="' + esc(im) + '" alt="" data-fallback="hide" />' : '<span class="thumb hub-noimg">' + (cfg.kind === "work" ? "🖼" : "⬇") + '</span>') +
+                    '<span class="main"><b>' + esc(nm) + '</b><small>' + esc((i.d.service || i.d.tag || "") + " · موجود في: " + cfg.dests.filter(function (x) { return i.g.present[x.k]; }).map(function (x) { return x.label; }).join("، ")) + '</small></span></label>';
+                }).join("") + '</div><div class="ctrl-actions"><button type="button" class="btn btn-primary btn-sm" data-imp-go>استيراد المحدد</button></div>'
+              : '<div class="ctrl-empty">كل العناصر منشورة بالفعل في «' + esc(dst.label) + '» 👌</div>');
+          imp.hidden = false;
+          $$("[name=impT]", imp).forEach(function (r) { r.addEventListener("change", function () { draw(r.value); }); });
+          $("[data-imp-close]", imp).addEventListener("click", function () { imp.hidden = true; });
+          var all = $("[data-imp-all]", imp);
+          if (all) all.addEventListener("change", function () { $$("[data-imp]", imp).forEach(function (c) { c.checked = all.checked; }); });
+          var go = $("[data-imp-go]", imp);
+          if (go) go.addEventListener("click", function () {
+            var picked = $$("[data-imp]", imp).filter(function (c) { return c.checked; }).map(function (c) { return pool[+c.getAttribute("data-imp")]; });
+            if (!picked.length) { toast("اختار عنصر واحد على الأقل."); return; }
+            go.disabled = true;
+            Promise.all(picked.map(function (it) { return hubCommit(cfg, it.g, it.d, Object.keys(it.g.present).concat([target])); }))
+              .then(function () { done("اتستورد " + picked.length + " عنصر إلى «" + dst.label + "»"); }).catch(fail);
+          });
+        }
+        draw(items.some(function (i) { return !i.g.present.pro; }) ? "pro" : firstMissing);
+        imp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
       list.onclick = function (e) {
         var t = e.target;
+        if (t.closest("[data-hub-import]")) return openImport();
         if (t.closest("[data-hub-add]")) return openForm(null);
         var item = byGid(t); if (!item) return;
         var tg = t.closest("[data-toggle]");
