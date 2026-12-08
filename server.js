@@ -80,7 +80,9 @@
     var st = S.settings;
     $("#heroTitle").textContent = st.heroTitle || "سيرفر TWINS GSM";
     $("#heroSub").textContent = st.heroSub || "";
-    $("#stTools").textContent = S.tools.length;
+    // عدد الأدوات بيتكتب يدوياً من لوحة التحكم — مش بيتحسب من عدد الأدوات المرفوعة
+    var tc = st.toolsCount;
+    $("#stTools").textContent = (tc === undefined || tc === null || tc === "") ? 0 : num(tc);
     $("#stResults").textContent = S.results.length;
     $("#stPlans").textContent = S.plans.length;
     var upd = st.pricesUpdated ? new Date(st.pricesUpdated) : null;
@@ -206,20 +208,36 @@
   }
 
   /* ---------- شريط قبل / بعد ---------- */
+  // النسبة بتتاخد اوتوماتيك من أبعاد الصورة نفسها (بدل نسبة 4/3 الثابتة)
+  function autoRatio(box, imgs) {
+    function set(img) {
+      if (img.naturalWidth && img.naturalHeight) box.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight;
+    }
+    imgs.forEach(function (img) {
+      if (!img) return;
+      if (img.complete && img.naturalWidth) set(img);
+      else img.addEventListener("load", function () { set(img); });
+    });
+  }
   function slider(r, big) {
     var b = safeImg(r.before, r._demo), a = safeImg(r.after, r._demo);
     if (!b && !a) {
       return h("div", { class: "ba single" }, [h("div", { class: "ph a", text: "DONE" })]);
     }
     if (!(b && a)) {
-      return h("div", { class: "ba single" }, [h("img", { src: a || b, alt: (r.device || "") + " - " + (r.service || ""), loading: "lazy" }), h("span", { class: "ba-tag r", text: a ? "بعد" : "قبل" })]);
+      var one = h("img", { src: a || b, alt: (r.device || "") + " - " + (r.service || ""), loading: "lazy" });
+      var single = h("div", { class: "ba single" }, [one, h("span", { class: "ba-tag r", text: a ? "بعد" : "قبل" })]);
+      autoRatio(single, [one]);
+      return single;
     }
+    var bi = h("img", { src: b, alt: "قبل: " + (r.device || ""), loading: "lazy" });
+    var ai = h("img", { class: "top", src: a, alt: "بعد: " + (r.device || ""), loading: "lazy" });
     var box = h("div", { class: "ba" }, [
-      h("img", { src: b, alt: "قبل: " + (r.device || ""), loading: "lazy" }),
-      h("img", { class: "top", src: a, alt: "بعد: " + (r.device || ""), loading: "lazy" }),
+      bi, ai,
       h("span", { class: "ba-tag l", text: "بعد" }), h("span", { class: "ba-tag r", text: "قبل" }),
       h("span", { class: "ba-line" })
     ]);
+    autoRatio(box, [ai]); // نعتمد نسبة صورة «بعد» عشان المقاس ما يتغيرش بين الصورتين
     var rng = h("input", { type: "range", min: "0", max: "100", value: "50", "aria-label": "قارن بين قبل وبعد" });
     rng.addEventListener("input", function () { box.style.setProperty("--pos", rng.value + "%"); });
     box.appendChild(rng);
@@ -324,7 +342,7 @@
     var B = svg("LOCKED", "#2a1414", "#12090a", "#ff6b6b"), A = svg("DONE", "#0f2a22", "#08130f", "#38d39f");
     function R(device, service, tool, cat, who, date) { return { device: device, service: service, tool: tool, category: cat, subscriber: who, date: date, before: B, after: A, note: "عملية تجريبية للمعاينة فقط.", _demo: true }; }
     return {
-      settings: { heroTitle: "سيرفر TWINS GSM", heroSub: "كل أدوات السوفت وير في اشتراك واحد، ودعم فني مباشر على واتساب.", rate: 50, pricesUpdated: new Date().toISOString(), notice: DEF.settings.notice, videoId: "" },
+      settings: { heroTitle: "سيرفر TWINS GSM", heroSub: "كل أدوات السوفت وير في اشتراك واحد، ودعم فني مباشر على واتساب.", rate: 50, toolsCount: 3, pricesUpdated: new Date().toISOString(), notice: DEF.settings.notice, videoId: "" },
       plans: [{ name: "3 شهور", months: 3, price: 20, currency: "USD", color: "#2f9bff", desc: "للتجربة والاستخدام الخفيف", perks: "كل أدوات السيرفر\nدعم فني على واتساب", _demo: true }, { name: "6 شهور", months: 6, price: 36, currency: "USD", featured: true, color: "#ff7a1a", desc: "الأنسب لمعظم الفنيين", perks: "كل أدوات السيرفر\nدعم فني على واتساب\nأولوية في الرد", _demo: true }, { name: "12 شهر", months: 12, price: 60, currency: "USD", color: "#a855f7", desc: "أوفر سعر للشهر", perks: "كل أدوات السيرفر\nدعم فني على واتساب\nأولوية في الرد\nتحديثات مبكرة", _demo: true }],
       tools: [{ name: "Tool A", tag: "FRP", desc: "وصف مختصر للأداة وطريقة التثبيت.", link: "https://example.com" }, { name: "Tool B", tag: "Flash", desc: "ثبّت الأداة المساعدة الأول.", link: "https://example.com" }, { name: "Tool C", tag: "Network", desc: "", link: "#" }],
       results: [R("Samsung A32", "FRP Bypass", "Tool A", "frp", "مشترك 1", "ديسمبر 2026"), R("Redmi Note 11", "فك حساب", "Tool B", "unlock", "مشترك 2", "ديسمبر 2026"), R("Honor X8b", "فلاشة سوفت وير", "Tool B", "flash", "مشترك 3", "نوفمبر 2026"), R("Infinix Hot 11", "FRP Reset", "Tool C", "frp", "مشترك 4", "نوفمبر 2026")],
