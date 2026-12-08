@@ -140,6 +140,8 @@
     serverTools: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
     serverFaqs: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     serverSettings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    hubWork: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    hubTool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
     works: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
     tools: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
     services: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
@@ -160,10 +162,12 @@
   }
   var GROUPS = [
     { t: "الرئيسية", ids: ["overview"] },
-    { t: "صفحة السيرفر", ids: ["serverPlans", "serverResults", "serverTools", "serverFaqs", "serverSettings"] },
-    { t: "محتوى الموقع", ids: ["works", "tools", "services", "stats", "steps", "testimonials", "faqs", "toolCategories", "workCategories"] },
-    { t: "العملاء والتواصل", ids: ["requests", "users", "downloads", "site"] },
-    { t: "الإدارة", ids: ["admins"] }
+    { t: "النشر (الأعمال والأدوات)", ids: ["hubWork", "hubTool"] },
+    { t: "صفحة السيرفر", ids: ["serverPlans", "serverSettings", "serverFaqs"] },
+    { t: "محتوى الموقع", ids: ["services", "stats", "steps", "testimonials", "faqs", "site"] },
+    { t: "العملاء", ids: ["requests", "users", "downloads"] },
+    { t: "الإدارة", ids: ["admins"] },
+    { t: "متقدم (أقسام منفصلة)", adv: true, ids: ["serverResults", "serverTools", "works", "tools", "toolCategories", "workCategories"] }
   ];
 
   /* ---------------- Sections ---------------- */
@@ -285,6 +289,8 @@
         { key: "order", label: "الترتيب", type: "number" }
       ]
     },
+    { id: "hubWork", title: "الأعمال والعمليات", icon: "", desc: "عملية أو عمل واحد بصور قبل/بعد، وتختار تنشره في صفحة السيرفر أو معرض الموقع أو برو (أو أكتر من مكان) بضغطة.", special: true },
+    { id: "hubTool", title: "الأدوات", icon: "", desc: "أداة واحدة بشعارها ورابط تحميلها، وتختار تظهر في صفحة السيرفر أو قسم الأدوات أو برو.", special: true },
     { id: "serverPlans", title: "جدول الأسعار (الباقات)", icon: "", desc: "عدّل الأسعار والمدد والمميزات كلها من مكان واحد، ثم اضغط «حفظ كل التعديلات».", special: true },
     {
       id: "serverTools", title: "السيرفر: الأدوات", icon: "◧",
@@ -516,13 +522,13 @@
       ["works", "أعمال الموقع"], ["requests", "طلبات العملاء"], ["users", "الأعضاء"]
     ];
     list.innerHTML = '<div class="ov-grid">' + cards.map(function (c) {
-      return '<button type="button" class="ov-card" data-open="' + c[0] + '">' + ico(c[0]) + '<b id="ov-' + c[0] + '">-</b><span>' + esc(c[1]) + '</span></button>';
+      return '<button type="button" class="ov-card" data-open="' + ({ serverResults: "hubWork", works: "hubWork", serverTools: "hubTool" }[c[0]] || c[0]) + '">' + ico(c[0]) + '<b id="ov-' + c[0] + '">-</b><span>' + esc(c[1]) + '</span></button>';
     }).join("") + '</div>' +
       '<div class="ov-actions">' +
       '<a class="btn btn-primary btn-sm" href="server.html" target="_blank" rel="noopener noreferrer">صفحة السيرفر</a>' +
       '<a class="btn btn-ghost btn-sm" href="server.html?demo" target="_blank" rel="noopener noreferrer">معاينة بأمثلة تجريبية</a>' +
       '<a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener noreferrer">الموقع الرئيسي</a></div>' +
-      '<div class="ov-tip"><b>نصيحة:</b> للأسعار افتح «جدول الأسعار»، وللعمليات «عمليات المشتركين» وضيف صورة قبل وبعد لكل عملية. أي تعديل بيظهر على الموقع فوراً.</div>';
+      '<div class="ov-tip"><b>نصيحة:</b> للأسعار افتح «جدول الأسعار». وللأعمال والعمليات والأدوات افتح قسم «النشر» — بتضيف العنصر مرة واحدة وتختار تنشره في السيرفر أو الموقع أو برو. أي تعديل بيظهر على الموقع فوراً.</div>';
     cards.forEach(function (c) {
       db.collection(c[0]).limit(500).get().then(function (snap) {
         var el = $("#ov-" + c[0]); if (el) el.textContent = snap.size >= 500 ? "500+" : snap.size;
@@ -740,6 +746,241 @@
     }).catch(function () { list.innerHTML = '<div class="ctrl-empty">تعذر تحميل الشركاء.</div>'; });
   }
 
+  /* ---------------- مركز النشر: عمل / أداة واحدة → تنشرها في أكتر من مكان ---------------- */
+  // كل عنصر بيتحفظ بنفس الـ ID في كل مكان اتنشر فيه (hubId)، فالتعديل بيتزامن والحذف بيشيله من الكل.
+  var CAT_OPS = ["frp", "unlock", "flash", "network", "other"];
+  var HUB = {
+    hubWork: {
+      kind: "work", addLabel: "+ إضافة عمل / عملية", noun: "عمل",
+      dests: [
+        { k: "server", label: "صفحة السيرفر", coll: "serverResults", ico: "🖥" },
+        { k: "site", label: "معرض الموقع", coll: "works", ico: "🖼" },
+        { k: "pro", label: "برو", coll: "proVault", ico: "👑" }
+      ],
+      fields: [
+        { key: "device", label: "الجهاز (الموديل)", type: "text", required: true },
+        { key: "service", label: "العملية (مثلاً FRP Bypass)", type: "text", required: true },
+        { key: "tool", label: "الأداة المستخدمة", type: "text" },
+        { key: "category", label: "تصنيف العملية", type: "select", options: CAT_OPS },
+        { key: "before", label: "صورة قبل", type: "image", full: true, hint: "الصق رابط أو ارفع صورة." },
+        { key: "after", label: "صورة بعد (دي الصورة الأساسية للعنصر)", type: "image", full: true, hint: "الصق رابط أو ارفع صورة." },
+        { key: "subscriber", label: "اسم المشترك (اختياري)", type: "text" },
+        { key: "date", label: "التاريخ (نص حر)", type: "text" },
+        { key: "note", label: "ملاحظة", type: "textarea", full: true },
+        { key: "siteBrand", label: "البراند (لمعرض الموقع)", type: "text", only: "site" },
+        { key: "siteCategory", label: "تصنيف المعرض", type: "select", options: ["other", "iphone", "samsung", "xiaomi", "tablet"], only: "site" },
+        { key: "order", label: "الترتيب", type: "number" }
+      ]
+    },
+    hubTool: {
+      kind: "tool", addLabel: "+ إضافة أداة", noun: "أداة",
+      dests: [
+        { k: "server", label: "صفحة السيرفر", coll: "serverTools", ico: "🖥" },
+        { k: "site", label: "الأدوات والتحميلات", coll: "tools", ico: "⬇" },
+        { k: "pro", label: "برو", coll: "proVault", ico: "👑" }
+      ],
+      fields: [
+        { key: "name", label: "اسم الأداة", type: "text", required: true },
+        { key: "tag", label: "الوسم الظاهر (FRP / Flash...)", type: "text" },
+        { key: "image", label: "شعار أو صورة الأداة", type: "image", full: true, hint: "الصق رابط أو ارفع صورة." },
+        { key: "link", label: "رابط التحميل أو مسار الملف", type: "text", full: true, hint: "مثال: tools/twins-flash-guide.zip أو رابط مباشر. فاضي = «قريباً»." },
+        { key: "desc", label: "وصف قصير", type: "textarea", full: true },
+        { key: "category", label: "التصنيف", type: "select", options: ["frp", "network", "flash"], only: "site" },
+        { key: "version", label: "الإصدار", type: "text", only: "site" },
+        { key: "size", label: "الحجم", type: "text", only: "site" },
+        { key: "order", label: "الترتيب", type: "number" }
+      ]
+    }
+  };
+
+  function hubClean(v) { v = String(v == null ? "" : v).trim(); return v === "#" ? "" : v; }
+  function hubFirst() { for (var i = 0; i < arguments.length; i++) { var v = arguments[i]; if (v !== undefined && v !== null && v !== "") return v; } return ""; }
+
+  // يبني بيانات موحدة للعنصر من أي مكان موجود فيه (حتى العناصر القديمة اللي اتضافت قبل المركز)
+  function hubData(kind, g) {
+    var s = g.docs.server || {}, w = g.docs.site || {}, p = g.docs.pro || {}, d;
+    if (kind === "work") {
+      d = {
+        device: hubFirst(s.device, w.model, p.title), service: hubFirst(s.service, w.desc),
+        tool: s.tool || "", category: s.category || "other",
+        before: hubClean(s.before), after: hubClean(hubFirst(s.after, w.image, p.image)),
+        subscriber: s.subscriber || "", date: s.date || "", note: hubFirst(s.note, p.notes),
+        siteBrand: w.brand || "", siteCategory: w.category || "other"
+      };
+    } else {
+      var lnk = hubClean(s.link) || hubClean(w.file) || hubClean(p.url);
+      d = {
+        name: hubFirst(s.name, w.name, p.title), tag: hubFirst(s.tag, w.tag), image: hubClean(hubFirst(s.image, w.image, p.image)),
+        link: lnk, desc: hubFirst(s.desc, w.desc, p.notes), category: w.category || "frp", version: w.version || "v1.0", size: w.size || ""
+      };
+    }
+    d.order = TNum.parse(hubFirst(s.order, w.order, p.order, 0));
+    return d;
+  }
+
+  // يحوّل البيانات الموحدة لشكل كل مكان
+  function hubMap(kind, dk, d, hubId, isNew) {
+    var o, base = { active: true, hubId: hubId, hubKind: kind, order: TNum.parse(d.order) };
+    if (kind === "work") {
+      var img = d.after || d.before || "";
+      if (dk === "server") o = { device: d.device, service: d.service, tool: d.tool, category: d.category || "other", before: d.before, after: d.after, subscriber: d.subscriber, date: d.date, note: d.note };
+      else if (dk === "site") o = { brand: d.siteBrand || String(d.device || "").split(/\s+/)[0] || "—", model: d.device, category: d.siteCategory || "other", image: img, desc: d.service + (d.note ? " · " + d.note : "") };
+      else o = { title: d.device + (d.service ? " — " + d.service : ""), image: img, notes: d.note || d.service || "" };
+    } else {
+      if (dk === "server") o = { name: d.name, tag: d.tag, image: d.image, link: d.link || "#", desc: d.desc };
+      else if (dk === "site") o = { name: d.name, desc: d.desc, category: d.category || "frp", tag: d.tag, version: d.version || "v1.0", size: d.size, file: d.link || "#", image: d.image };
+      else o = { title: d.name, image: d.image, url: d.link, notes: d.desc };
+    }
+    if (dk === "pro" && isNew) o.forAll = false; // برو: لأعضاء PRO بس (غيّره من اللوحة الكاملة لو عايز لكل الأعضاء)
+    for (var k in o) base[k] = o[k];
+    return base;
+  }
+
+  function hubLoad(cfg) {
+    return Promise.all(cfg.dests.map(function (dst) {
+      return db.collection(dst.coll).limit(500).get().then(function (snap) {
+        return snap.docs.map(function (x) { return { id: x.id, data: x.data() || {} }; });
+      }).catch(function () { return []; });
+    })).then(function (res) {
+      var groups = {};
+      cfg.dests.forEach(function (dst, i) {
+        res[i].forEach(function (r) {
+          if (dst.k === "pro" && r.data.hubKind !== cfg.kind) return; // محتوى برو القديم (يوزر/باسورد) بيتدار من اللوحة الكاملة
+          var gid = r.data.hubId ? "h:" + r.data.hubId : dst.k + ":" + r.id;
+          var g = groups[gid] || (groups[gid] = { gid: gid, hubId: r.data.hubId || r.id, present: {}, docs: {} });
+          g.present[dst.k] = r.id; g.docs[dst.k] = r.data;
+        });
+      });
+      return Object.keys(groups).map(function (k) { return groups[k]; });
+    });
+  }
+
+  function hubCommit(cfg, g, data, wanted) {
+    var hubId = g ? g.hubId : db.collection(cfg.dests[0].coll).doc().id;
+    var present = g ? g.present : {};
+    var batch = db.batch();
+    cfg.dests.forEach(function (dst) {
+      var has = present[dst.k], want = wanted.indexOf(dst.k) > -1;
+      if (want) batch.set(db.collection(dst.coll).doc(has || hubId), hubMap(cfg.kind, dst.k, data, hubId, !has), { merge: true });
+      else if (has) batch.delete(db.collection(dst.coll).doc(has));
+    });
+    return batch.commit();
+  }
+
+  function hubFormHtml(cfg, item) {
+    var d = item ? item.d : {}, on = item ? Object.keys(item.g.present) : ["server"];
+    var html = '<h3>' + (item ? "تعديل: " + esc(d.device || d.name || "") : "إضافة جديدة") + '</h3>' +
+      '<div class="hub-dests"><b>ينشر في:</b>' + cfg.dests.map(function (dst) {
+        return '<label class="hub-dest"><input type="checkbox" data-dest="' + dst.k + '"' + (on.indexOf(dst.k) > -1 ? " checked" : "") + ' /><span>' + dst.ico + ' ' + esc(dst.label) + '</span></label>';
+      }).join("") + '</div><div class="ctrl-grid">';
+    cfg.fields.forEach(function (f) {
+      html += fieldHtml(f, item ? d[f.key] : (f.type === "number" ? 0 : "")).replace('class="ctrl-field', 'data-only="' + (f.only || "") + '" class="ctrl-field');
+    });
+    return html + '</div><div class="ctrl-actions"><button class="btn btn-primary" type="submit">حفظ ونشر</button><button class="btn btn-ghost" type="button" data-hub-cancel>إلغاء</button></div>';
+  }
+
+  function renderHub(secId) {
+    var cfg = HUB[secId], host = $("#sec-" + secId), list = $("#list-" + secId, host), form = $("#form-" + secId, host);
+    form.hidden = true;
+    list.innerHTML = '<div class="ctrl-empty">جاري التحميل...</div>';
+    var fcfg = { id: secId, fields: cfg.fields };
+
+    hubLoad(cfg).then(function (groups) {
+      var items = groups.map(function (g) { return { g: g, d: hubData(cfg.kind, g) }; })
+        .sort(function (a, b) { return TNum.parse(a.d.order) - TNum.parse(b.d.order); });
+      var maxOrder = items.reduce(function (m, i) { return Math.max(m, TNum.parse(i.d.order)); }, 0);
+      var st = { q: "", f: "all" };
+
+      var counts = {}; cfg.dests.forEach(function (x) { counts[x.k] = items.filter(function (i) { return i.g.present[x.k]; }).length; });
+      list.innerHTML =
+        '<div class="hub-bar"><button class="btn btn-primary btn-sm" type="button" data-hub-add>' + cfg.addLabel + '</button>' +
+        '<input class="cp-in" type="search" placeholder="ابحث بالاسم..." data-hub-q />' +
+        '<select class="cp-in" data-hub-f><option value="all">كل الأماكن (' + items.length + ')</option>' +
+        cfg.dests.map(function (x) { return '<option value="' + x.k + '">' + esc(x.label) + ' (' + counts[x.k] + ')</option>'; }).join("") +
+        '</select></div><p class="hub-help">كل عنصر ليه أزرار صغيرة: اضغط على المكان عشان <b>تنشره</b> فيه أو <b>تشيله</b> منه بضغطة واحدة. التعديل بيتزامن في كل الأماكن.</p>' +
+        '<div class="hub-rows"></div>';
+      var rows = $(".hub-rows", list);
+
+      function paint() {
+        var q = st.q.trim().toLowerCase();
+        var shown = items.filter(function (i) {
+          if (st.f !== "all" && !i.g.present[st.f]) return false;
+          return !q || [i.d.device, i.d.name, i.d.service, i.d.tool, i.d.tag, i.d.subscriber].join(" ").toLowerCase().indexOf(q) > -1;
+        });
+        if (!shown.length) { rows.innerHTML = '<div class="ctrl-empty">' + (items.length ? "مفيش نتايج مطابقة." : "مفيش عناصر لسه — اضغط «" + esc(cfg.addLabel) + "».") + '</div>'; return; }
+        rows.innerHTML = shown.map(function (i) {
+          var im = i.d.after || i.d.image || i.d.before;
+          var title = i.d.device || i.d.name || "بدون اسم", sub = cfg.kind === "work" ? [i.d.service, i.d.tool].filter(Boolean).join(" · ") : [i.d.tag, i.d.link ? "فيه رابط" : "قريباً"].filter(Boolean).join(" · ");
+          return '<div class="ctrl-row hub-row" data-gid="' + esc(i.g.gid) + '">' +
+            (im ? '<img class="thumb" src="' + esc(im) + '" alt="" data-fallback="hide" />' : '<span class="thumb hub-noimg">' + (cfg.kind === "work" ? "🖼" : "⬇") + '</span>') +
+            '<div class="main"><b>' + esc(title) + '</b><small>' + esc(sub || "—") + '</small>' +
+            '<div class="hub-chips">' + cfg.dests.map(function (x) {
+              var on = !!i.g.present[x.k];
+              return '<button type="button" class="hub-chip ' + (on ? "on" : "off") + '" data-toggle="' + x.k + '" aria-pressed="' + on + '" title="' + (on ? "منشور — اضغط للإزالة" : "مش منشور — اضغط للنشر") + '">' + (on ? "✓ " : "+ ") + esc(x.label) + '</button>';
+            }).join("") + '</div></div>' +
+            '<div class="btns"><button type="button" class="icon-btn" data-edit title="تعديل">✎</button><button type="button" class="icon-btn danger" data-del title="حذف من كل الأماكن">🗑</button></div></div>';
+        }).join("");
+      }
+      paint();
+
+      function byGid(el) { var r = el.closest("[data-gid]"); if (!r) return null; var gid = r.getAttribute("data-gid"); return items.filter(function (i) { return i.g.gid === gid; })[0] || null; }
+      function done(msg) { toast(msg); renderHub(secId); }
+      function fail(e) { toast("خطأ: " + (e && e.message ? e.message : e)); }
+
+      function openForm(item) {
+        form.innerHTML = hubFormHtml(cfg, item);
+        form.dataset.gid = item ? item.g.gid : "";
+        if (!item) { var o = $("#f_order", form); if (o) o.value = maxOrder + 1; }
+        function sync() {
+          var onNow = $$("[data-dest]", form).filter(function (c) { return c.checked; }).map(function (c) { return c.getAttribute("data-dest"); });
+          $$("[data-only]", form).forEach(function (el) { var k = el.getAttribute("data-only"); if (k) el.style.display = onNow.indexOf(k) > -1 ? "" : "none"; });
+        }
+        $$("[data-dest]", form).forEach(function (c) { c.addEventListener("change", sync); });
+        sync();
+        $("[data-hub-cancel]", form).addEventListener("click", function () { form.hidden = true; });
+        form.hidden = false;
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      list.onclick = function (e) {
+        var t = e.target;
+        if (t.closest("[data-hub-add]")) return openForm(null);
+        var item = byGid(t); if (!item) return;
+        var tg = t.closest("[data-toggle]");
+        if (tg) {
+          var dk = tg.getAttribute("data-toggle"), has = Object.keys(item.g.present), on = !!item.g.present[dk];
+          var dst = cfg.dests.filter(function (x) { return x.k === dk; })[0];
+          if (on && has.length <= 1) { toast("ده المكان الوحيد للعنصر — لو عايز تمسحه نهائياً استخدم زر الحذف 🗑"); return; }
+          if (on && !confirm("تشيل العنصر ده من «" + dst.label + "»؟ (هيفضل في باقي الأماكن)")) return;
+          var wanted = has.filter(function (k) { return !(on && k === dk); }); if (!on) wanted.push(dk);
+          tg.disabled = true;
+          hubCommit(cfg, item.g, item.d, wanted).then(function () { done(on ? "اتشال من «" + dst.label + "»" : "اتنشر في «" + dst.label + "»"); }).catch(fail);
+          return;
+        }
+        if (t.closest("[data-edit]")) return openForm(item);
+        if (t.closest("[data-del]")) {
+          if (!confirm("هتمسح العنصر ده نهائياً من كل الأماكن اللي منشور فيها. متأكد؟")) return;
+          hubCommit(cfg, item.g, item.d, []).then(function () { done("تم الحذف"); }).catch(fail);
+        }
+      };
+      $("[data-hub-q]", list).addEventListener("input", function (e) { st.q = e.target.value; paint(); });
+      $("[data-hub-f]", list).addEventListener("change", function (e) { st.f = e.target.value; paint(); });
+
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        var wanted = $$("[data-dest]", form).filter(function (c) { return c.checked; }).map(function (c) { return c.getAttribute("data-dest"); });
+        if (!wanted.length) { toast("اختار مكان واحد على الأقل تنشر فيه."); return; }
+        var gid = form.dataset.gid, item = gid ? items.filter(function (i) { return i.g.gid === gid; })[0] : null;
+        var btn = $('button[type="submit"]', form); if (btn) btn.disabled = true;
+        collectData(fcfg, form).then(function (data) {
+          Object.keys(data).forEach(function (k) { if (data[k] === "#") data[k] = ""; });
+          return hubCommit(cfg, item ? item.g : null, data, wanted);
+        }).then(function () { done(item ? "تم الحفظ" : "تمت الإضافة والنشر"); })
+          .catch(fail).then(function () { if (btn) btn.disabled = false; });
+      };
+    }).catch(function (e) { list.innerHTML = '<div class="ctrl-empty">تعذر تحميل البيانات: ' + esc(e && e.message) + '</div>'; });
+  }
+
   /* ---------------- Build panel ---------------- */
 
   function buildPanel() {
@@ -753,11 +994,13 @@
     GROUPS.forEach(function (g) {
       var items = g.ids.filter(function (id) { return byId[id]; });
       if (!items.length) return;
-      navHtml += '<div class="cp-group">' + esc(g.t) + '</div>';
-      items.forEach(function (id) {
+      var btns = items.map(function (id) {
         used[id] = 1;
-        navHtml += '<button type="button" data-goto="' + id + '">' + ico(id) + '<span>' + esc(byId[id].title) + '</span></button>';
-      });
+        return '<button type="button" data-goto="' + id + '">' + ico(id) + '<span>' + esc(byId[id].title) + '</span></button>';
+      }).join("");
+      navHtml += g.adv
+        ? '<details class="cp-adv"><summary>' + esc(g.t) + '</summary>' + btns + '</details>'
+        : '<div class="cp-group">' + esc(g.t) + '</div>' + btns;
     });
     SECTIONS.forEach(function (s) {
       if (used[s.id]) return;
@@ -817,6 +1060,8 @@
     renderServerSettings();
     renderOverview();
     renderServerPlans();
+    renderHub("hubWork");
+    renderHub("hubTool");
     renderRequests();
     renderReadOnly("users", ["name", "email", "role"]);
     renderReadOnly("downloads", ["toolName", "email"]);
@@ -830,6 +1075,7 @@
       if (!byId[id]) id = "overview";
       $$(".ctrl-section").forEach(function (el) { el.classList.toggle("active", el.id === "sec-" + id); });
       $$("#ctrlNav button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-goto") === id); });
+      var act = $("#ctrlNav button.active"); if (act && act.parentNode && act.parentNode.tagName === "DETAILS") act.parentNode.open = true;
       $("#pageTitle").textContent = byId[id].title;
       $("#pageGroup").textContent = groupOf(id);
       document.body.classList.remove("admin-menu-open");
