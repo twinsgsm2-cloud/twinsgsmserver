@@ -93,18 +93,26 @@
     return String(name || "file").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "file";
   }
 
-  // لو Storage مش مفعّل: الصور بتتضغط (حد أقصى ~1000px) وتتحفظ مباشرة في قاعدة البيانات
+  // لو Storage مش مفعّل: الصور بتتحفظ مباشرة في قاعدة البيانات.
+  // المقاس (العرض والارتفاع) بيتاخد اوتوماتيك من الصورة الأصلية، من غير حد ثابت —
+  // الضغط بيحصل على الجودة أولاً، ولو لسه الصورة كبيرة بنصغّرها بنسبتها الأصلية.
   function compressImage(file) {
     return new Promise(function (resolve, reject) {
       var img = new Image(), url = URL.createObjectURL(file);
       img.onload = function () {
-        var r = Math.min(1, 1000 / Math.max(img.width, img.height));
-        var c = document.createElement("canvas");
-        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        var w = Math.max(1, img.naturalWidth || img.width);
+        var h = Math.max(1, img.naturalHeight || img.height);
+        var q = 0.82, d = "", c, ctx;
+        for (var i = 0; i < 8; i++) {
+          c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          d = c.toDataURL("image/jpeg", q);
+          if (d.length <= 330000) break;
+          if (q > 0.5) q -= 0.1; else { w = Math.max(1, Math.round(w * 0.85)); h = Math.max(1, Math.round(h * 0.85)); }
+        }
         URL.revokeObjectURL(url);
-        var q = 0.82, d = c.toDataURL("image/jpeg", q);
-        while (d.length > 330000 && q > 0.4) { q -= 0.1; d = c.toDataURL("image/jpeg", q); }
         resolve(d);
       };
       img.onerror = function () { reject(new Error("تعذر قراءة الصورة.")); };
@@ -287,7 +295,7 @@
       fields: [
         { key: "name", label: "اسم الأداة", type: "text", required: true },
         { key: "tag", label: "الوسم (FRP / Flash...)", type: "text" },
-        { key: "image", label: "شعار أو صورة الأداة", type: "image", full: true, hint: "الصق رابط صورة أو ارفع صورة من جهازك." },
+        { key: "image", label: "شعار أو صورة الأداة", type: "image", full: true, hint: "الصق رابط صورة أو ارفع صورة من جهازك — المقاس بيتاخد اوتوماتيك من الصورة." },
         { key: "link", label: "رابط التحميل", type: "text", full: true },
         { key: "desc", label: "ملاحظة قصيرة", type: "textarea", full: true },
         { key: "order", label: "الترتيب", type: "number" }
@@ -304,8 +312,8 @@
         { key: "service", label: "العملية (مثلاً FRP Bypass)", type: "text", required: true },
         { key: "tool", label: "الأداة المستخدمة", type: "text" },
         { key: "category", label: "التصنيف", type: "select", options: ["frp", "unlock", "flash", "network", "other"] },
-        { key: "before", label: "صورة قبل", type: "image", full: true, hint: "الصق رابط صورة أو ارفع صورة." },
-        { key: "after", label: "صورة بعد", type: "image", full: true, hint: "الصق رابط صورة أو ارفع صورة." },
+        { key: "before", label: "صورة قبل", type: "image", full: true, hint: "الصق رابط صورة أو ارفع صورة — المقاس بيتاخد اوتوماتيك من الصورة." },
+        { key: "after", label: "صورة بعد", type: "image", full: true, hint: "الصق رابط صورة أو ارفع صورة — المقاس بيتاخد اوتوماتيك من الصورة." },
         { key: "subscriber", label: "اسم المشترك (اختياري)", type: "text" },
         { key: "date", label: "التاريخ (نص حر)", type: "text" },
         { key: "note", label: "ملاحظة", type: "textarea", full: true },
@@ -607,6 +615,7 @@
     var fields = [
       ["heroTitle", "عنوان الصفحة", "text", false], ["heroSub", "الوصف تحت العنوان", "text", true],
       ["rate", "سعر الدولار بالجنيه (للتبديل بين العملات، 0 = إخفاء الزرار)", "number", false],
+      ["toolsCount", "عدد الأدوات (بتكتبه بنفسك — بيظهر في كارت حالة السيرفر، مش بيتحسب من الأدوات المرفوعة)", "number", false],
       ["videoId", "معرّف فيديو يوتيوب (11 حرف، اختياري)", "text", false],
       ["notice", "تنبيه أسفل الصفحة", "textarea", true]
     ];
