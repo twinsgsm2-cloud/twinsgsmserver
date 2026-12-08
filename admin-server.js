@@ -561,7 +561,7 @@
   A.views.serverSettings = function (root) {
     A.db.doc("site/server").get().then(function (doc) {
       var d = doc.exists ? (doc.data() || {}) : {};
-      var F = [["heroTitle", "عنوان الصفحة", "text", 0], ["heroSub", "الوصف تحت العنوان", "text", 1], ["rate", "سعر الدولار بالجنيه (0 = إخفاء زرار العملة)", "number", 0], ["videoId", "معرّف فيديو يوتيوب (11 حرف، اختياري)", "text", 0], ["notice", "تنبيه أسفل الصفحة", "textarea", 1]];
+      var F = [["heroTitle", "عنوان الصفحة", "text", 0], ["heroSub", "الوصف تحت العنوان", "text", 1], ["rate", "سعر الدولار بالجنيه (0 = إخفاء زرار العملة)", "number", 0], ["toolsCount", "عدد الأدوات (بتكتبه بنفسك — بيظهر في كارت حالة السيرفر)", "number", 0], ["videoId", "معرّف فيديو يوتيوب (11 حرف، اختياري)", "text", 0], ["notice", "تنبيه أسفل الصفحة", "textarea", 1]];
       root.innerHTML = '<div class="panel-head"><div><h2>إعدادات صفحة السيرفر</h2><p>نصوص وإعدادات الصفحة العامة server.html.</p></div></div>' +
         '<form class="form-card" id="ssForm"><div class="form-grid">' + A._img.fieldHtml({ key: "heroImage", label: "صورة أعلى الصفحة (اختياري)", hint: "بتظهر فوق لوحة حالة السيرفر في أول الصفحة العامة." }) + F.map(function (f) {
           var v = d[f[0]] == null ? "" : d[f[0]];
@@ -587,8 +587,8 @@
     titleKey: "device", thumb: thumb, listTitle: function (d) { return d.device || "جهاز بدون اسم"; },
     listSub: function (d) { return [d.service, d.tool, d.before && d.after ? "قبل وبعد" : (d.after || d.before ? "صورة واحدة" : "بدون صور")].filter(Boolean).join(" · "); },
     fields: [
-      { key: "before", label: "صورة قبل", type: "image", opts: { maxW: 1000, maxH: 1000, maxBytes: 200 * 1024 }, hint: "بتتضغط تلقائياً." },
-      { key: "after", label: "صورة بعد", type: "image", opts: { maxW: 1000, maxH: 1000, maxBytes: 200 * 1024 }, hint: "بتتضغط تلقائياً." },
+      { key: "before", label: "صورة قبل", type: "image", opts: { auto: true, maxBytes: 250 * 1024 }, hint: "المقاس بيتاخد اوتوماتيك من الصورة، والضغط بيحصل لو احتاج." },
+      { key: "after", label: "صورة بعد", type: "image", opts: { auto: true, maxBytes: 250 * 1024 }, hint: "المقاس بيتاخد اوتوماتيك من الصورة، والضغط بيحصل لو احتاج." },
       { key: "device", label: "الجهاز (الموديل)", type: "text", required: true },
       { key: "service", label: "العملية (مثلاً FRP Bypass)", type: "text", required: true },
       { key: "tool", label: "الأداة المستخدمة", type: "text" },
@@ -604,7 +604,7 @@
     titleKey: "name", thumb: thumb, listTitle: function (d) { return d.name || "أداة بدون اسم"; },
     listSub: function (d) { return [d.tag, d.link && d.link !== "#" ? "فيه رابط" : "قريباً"].filter(Boolean).join(" · "); },
     fields: [
-      { key: "image", label: "شعار أو صورة الأداة", type: "image", opts: { maxW: 600, maxH: 400, maxBytes: 100 * 1024 }, hint: "بتتضغط تلقائياً." },
+      { key: "image", label: "شعار أو صورة الأداة", type: "image", opts: { auto: true, maxBytes: 150 * 1024 }, hint: "المقاس بيتاخد اوتوماتيك من الصورة، والضغط بيحصل لو احتاج." },
       { key: "name", label: "اسم الأداة", type: "text", required: true, full: true },
       { key: "tag", label: "الوسم (FRP / Flash ...)", type: "text" },
       { key: "link", label: "رابط التحميل", type: "text", full: true, ltr: true, hint: "اتركه فاضي لتظهر «قريباً»." },
