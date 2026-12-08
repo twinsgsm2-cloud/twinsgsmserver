@@ -77,8 +77,9 @@
 .sv-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 .sv-tool { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 20px; background: var(--glass); border: 1px solid var(--glass-line); transition: .25s; }
 .sv-tool:hover { transform: translateY(-3px); border-color: rgba(var(--orange-rgb), .45); }
-.sv-tool-img { height: 92px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
-.sv-tool-img img { max-width: 80%; max-height: 80%; object-fit: contain; }
+/* المقاس بيتاخد اوتوماتيك من الصورة نفسها (من غير ارتفاع أو نسبة ثابتة) */
+.sv-tool-img { min-height: 92px; padding: 8px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
+.sv-tool-img img { display: block; max-width: 100%; width: auto; height: auto; object-fit: contain; }
 .sv-tool-img span { font-size: 30px; font-weight: 900; color: var(--orange-2); }
 .sv-tool h3 { margin: 0; font-size: 16.5px; }
 .sv-tool p { margin: 0; font-size: 13.5px; color: var(--muted); flex: 1; }
