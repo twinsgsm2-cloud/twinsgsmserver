@@ -33,25 +33,9 @@
           if (window.TWINS_REDEEM_FORM) TWINS_REDEEM_FORM(pane, user, render);
           return;
         }
-        return Promise.all([db.collection("proVault").get(), db.collection("tools").get(), db.collection("works").get()]).then(function (rr) {
+        return db.collection("proVault").get().then(function (s) {
           if (me !== token) return;
-          var P = window.TWINS_PLACE;
-          var items = rr[0].docs.map(function (x) { return x.data(); })
-            .filter(function (x) { return x.active !== false && (!P || P.has(x, "pro")); })
-            .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
-          if (P) {
-            var extra = rr[1].docs.map(function (d) { var x = d.data() || {}; x._id = d.id; return x; })
-              .filter(function (x) { return x.active !== false && P.explicit(x, "pro"); })
-              .map(function (x, i) {
-                return { title: x.name, image: x.image, notes: x.desc, url: (x.file && x.file !== "#") ? x.file : "", order: 500 + i, _from: "home" };
-              });
-            var works = rr[2].docs.map(function (d) { var x = d.data() || {}; x._id = d.id; return x; })
-              .filter(function (x) { return x.active !== false && P.explicit(x, "pro"); })
-              .map(function (x, i) {
-                return { title: [x.brand, x.model].filter(Boolean).join(" ") || "عمل", image: x.image, notes: x.desc, url: "", order: 800 + i, _from: "works" };
-              });
-            items = items.concat(extra, works);
-          }
+          var items = s.docs.map(function (x) { return x.data(); }).filter(function (x) { return x.active !== false; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
           var left = exp ? Math.ceil((exp - new Date()) / 864e5) : 0;
           pane.innerHTML = '<div class="pro-ok">' + (isAdm ? "👑 صلاحية أدمن — وصول كامل" : "👑 عضويتك PRO نشطة — باقي " + left + " يوم") + '</div><div class="pro-grid">' +
             (items.length ? items.map(function (i) { return TWINS_PRO_CARD(i); }).join("") : '<div class="empty-state">لسه مفيش محتوى PRO. هيتضاف قريب.</div>') + '</div>';
@@ -83,5 +67,4 @@
   });
   function watch() { if (window.firebase && firebase.apps.length) firebase.auth().onAuthStateChanged(function (u) { user = u; if (sec.classList.contains("show-pro")) render(); }); else setTimeout(watch, 700); }
   watch();
-  if (/[?&]pro\b/.test(location.search)) setTimeout(function () { var b = tabs.querySelector('[data-tab="pro"]'); if (b) b.click(); }, 250);
 })();

@@ -48,18 +48,8 @@
           '<div class="pro-status-info">' + perks() + (soon ? '<div class="pro-warn">⏳ عضويتك قربت تنتهي. جدّدها بكود تفعيل أو كلّمنا.</div><div id="proRedeem"></div>' : "") + '</div></div>' +
           '<div id="vault" class="pro-pad0"><div class="pro-pad"><span class="pro-wait">جاري تحميل المحتوى…</span></div></div>';
         if (soon && window.TWINS_REDEEM_FORM) TWINS_REDEEM_FORM($("#proRedeem"), user, function () { render(user); });
-        return Promise.all([db.collection("proVault").get(), db.collection("tools").get(), db.collection("works").get()]).then(function (rr) {
-          var P = window.TWINS_PLACE;
-          var items = rr[0].docs.map(function (x) { return x.data(); });
-          if (P) {
-            items = items.concat(rr[1].docs.map(function (d) { var x = d.data() || {}; return x; })
-              .filter(function (x) { return P.explicit(x, "pro"); })
-              .map(function (x) { return { title: x.name, image: x.image, notes: x.desc, url: (x.file && x.file !== "#") ? x.file : "", order: 500 + (x.order || 0), _from: "tools" }; }));
-            items = items.concat(rr[2].docs.map(function (d) { var x = d.data() || {}; return x; })
-              .filter(function (x) { return P.explicit(x, "pro"); })
-              .map(function (x) { return { title: [x.brand, x.model].filter(Boolean).join(" ") || "عمل", image: x.image, notes: x.desc, url: "", order: 800 + (x.order || 0), _from: "works" }; }));
-          }
-          var h = listHtml(items, "محتواك الحصري");
+        return db.collection("proVault").get().then(function (s) {
+          var h = listHtml(s.docs.map(function (x) { return x.data(); }), "محتواك الحصري");
           $("#vault").innerHTML = h || '<div class="pro-pad"><span class="pro-wait">لسه مفيش محتوى PRO. هيتضاف قريب.</span></div>';
         }).catch(function (e) { $("#vault").innerHTML = '<div class="pro-pad"><span class="pro-wait">' + (e && e.code === "permission-denied" ? "الصلاحيات رفضت القراءة — انشر firestore.rules وتأكد من تأكيد إيميلك." : "تعذّر تحميل المحتوى.") + '</span></div>'; });
       }).catch(function (e) {

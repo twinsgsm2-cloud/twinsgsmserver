@@ -351,14 +351,9 @@
   }
 
   function apply(data) {
-    var P = window.TWINS_PLACE;
-    function vis(a, dest) {
-      return (a || []).filter(function (x) { return x.active !== false; })
-        .filter(function (x) { return !P || !dest || P.has(x, dest); })
-        .sort(byOrder);
-    }
-    S.settings = data.settings || {}; S.plans = vis(data.plans); S.tools = vis(data.tools, "server");
-    S.results = vis(data.results, "server"); S.faqs = vis(data.faqs);
+    function vis(a) { return (a || []).filter(function (x) { return x.active !== false; }).sort(byOrder); }
+    S.settings = data.settings || {}; S.plans = vis(data.plans); S.tools = vis(data.tools);
+    S.results = vis(data.results); S.faqs = vis(data.faqs);
     S.wa = waNumber(S.waUrl);
     renderAll();
   }
@@ -375,26 +370,15 @@
       var db = firebase.firestore(app);
       var get = function (c) { return db.collection(c).get().then(function (s) { return s.docs.map(function (d) { var x = d.data() || {}; x._id = d.id; return x; }); }); };
       var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 8000); });
-      Promise.race([Promise.all([db.doc("site/server").get(), db.doc("site/contact").get(), get("serverPlans"), get("serverTools"), get("serverResults"), get("serverFaqs"), get("tools"), get("works")]), timeout]).then(function (r) {
+      Promise.race([Promise.all([db.doc("site/server").get(), db.doc("site/contact").get(), get("serverPlans"), get("serverTools"), get("serverResults"), get("serverFaqs")]), timeout]).then(function (r) {
         var st = r[0].exists ? r[0].data() : {};
         var ct = r[1].exists ? r[1].data() : {};
         if (ct.whatsapp) S.waUrl = ct.whatsapp;
-        var P = window.TWINS_PLACE;
-        var tools = r[3] || [], results = r[4] || [];
-        // ربط الأقسام: أدوات/أعمال الرئيسية اللي متحدد لها «السيرفر» تظهر هنا كمان
-        if (P) {
-          tools = tools.concat((r[6] || []).filter(function (x) { return x.active !== false && P.explicit(x, "server"); }).map(function (t, i) {
-            return { _id: "home_" + i, name: t.name, image: t.image, tag: t.tag, link: t.file, desc: t.desc, order: 500 + i, _from: "home" };
-          }));
-          results = results.concat((r[7] || []).filter(function (x) { return x.active !== false && P.explicit(x, "server"); }).map(function (w, i) {
-            return { _id: "home_" + i, device: (w.brand ? w.brand + " " : "") + (w.model || "جهاز"), service: w.desc || "عمل", tool: "", category: "other", subscriber: "", date: "", note: w.desc || "", before: "", after: w.image || "", order: 500 + i, _from: "home" };
-          }));
-        }
-        var anyData = r[2].length || tools.length || results.length || r[5].length || r[0].exists;
+        var anyData = r[2].length || r[3].length || r[4].length || r[5].length || r[0].exists;
         if (!anyData) return; // لسه مفيش بيانات: سيب الاحتياطي
         apply({
           settings: Object.assign({}, DEF.settings, st),
-          plans: r[2].length ? r[2] : DEF.plans, tools: tools, results: results,
+          plans: r[2].length ? r[2] : DEF.plans, tools: r[3], results: r[4],
           faqs: r[5].length ? r[5] : DEF.faqs
         });
       }).catch(function () { /* فضل على القيم الاحتياطية */ });

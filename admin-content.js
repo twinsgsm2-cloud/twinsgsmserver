@@ -193,18 +193,6 @@
   var ACTIVE = { key: "active", label: "ظاهر في الموقع (أوقفه لإخفائه بدون حذف)", type: "checkbox", full: true };
   var thumbImg = function (d) { return d.image ? '<img src="' + esc(d.image) + '" alt="" loading="lazy" />' : "🖼"; };
 
-  /* مكان الظهور: نفس العنصر ممكن يظهر في أكتر من قسم */
-  var PLACES = [["home", "🏠 الرئيسية"], ["server", "🖥 السيرفر"], ["pro", "👑 PRO"], ["tools", "⬇ الأدوات"]];
-  function placeField(keys, def) {
-    var opts = PLACES.filter(function (p) { return keys.indexOf(p[0]) > -1; });
-    return {
-      key: "place", label: "مكان الظهور — اختار قسم أو أكتر", type: "checks", options: opts, def: def || [], full: true,
-      hint: "لو مختارتش حاجة: العنصر بيظهر في قسمه الطبيعي بس. اختيار أكتر من قسم بيخلي نفس العنصر يظهر في كل الأقسام المختارة تلقائياً."
-    };
-  }
-  A.PLACES = PLACES;
-  A.placeField = placeField;
-
   var SCHEMAS = {
     proVault: {
       title: "محتوى PRO", desc: "أدوات وحسابات تظهر لأعضاء PRO النشطين فقط (محمية بقواعد Firestore). حط رابط التحميل الخاص + يوزر وباسورد لو لازم.",
@@ -235,7 +223,6 @@
         { key: "size", label: "الحجم (مثلاً 18 MB)", type: "text" },
         { key: "file", label: "مسار الملف أو رابط التحميل", type: "text", full: true, ltr: true, hint: "مثال: tools/twins-frp-helper.zip — أو رابط مباشر https://… — اتركه فاضي أو # لتظهر «قريباً»." },
         { key: "hot", label: "أداة مميزة (تظهر بوسم برتقالي)", type: "checkbox" },
-        placeField(["home", "server", "pro", "tools"], ["home", "tools"]),
         ACTIVE
       ],
       validate: function (d) {
@@ -254,7 +241,6 @@
         { key: "model", label: "الموديل", type: "text", required: true },
         { key: "category", label: "التصنيف", type: "ref", ref: "workCategories" },
         { key: "desc", label: "وصف الشغل", type: "textarea", full: true },
-        placeField(["home", "server", "pro"], ["home"]),
         ACTIVE
       ]
     },
@@ -340,15 +326,6 @@
     var dis = f.lockOnEdit && opts.editing ? " disabled" : "";
     var dir = f.ltr ? ' dir="ltr"' : "";
     var h = '<div class="' + cls + '">';
-    if (f.type === "checks") {
-      var arr = Array.isArray(v) ? v : (v ? String(v).split(",") : []);
-      h += '<label>' + esc(f.label) + '</label><div class="place-checks" data-checks="' + esc(f.key) + '">' +
-        f.options.map(function (o) {
-          var on = arr.indexOf(o[0]) > -1;
-          return '<label class="place-check' + (on ? " on" : "") + '"><input type="checkbox" data-check="' + esc(f.key) + '" value="' + esc(o[0]) + '"' + (on ? " checked" : "") + ' /><span>' + esc(o[1]) + '</span></label>';
-        }).join("") + '</div>' + (f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : "");
-      return h + "</div>";
-    }
     if (f.type === "checkbox") {
       h += '<input type="checkbox" id="' + id + '"' + (v === true ? " checked" : "") + ' /><label for="' + id + '">' + esc(f.label) + '</label>';
     } else {
@@ -375,9 +352,6 @@
 
   function readField(form, f) {
     if (f.type === "image") return (form._img && form._img[f.key]) || "";
-    if (f.type === "checks") {
-      return Array.prototype.slice.call(form.querySelectorAll('[data-check="' + f.key + '"]:checked')).map(function (x) { return x.value; });
-    }
     var el = $("#f_" + f.key, form);
     if (!el) return f.type === "checkbox" ? false : "";
     if (f.type === "checkbox") return el.checked;
@@ -409,8 +383,6 @@
       var S = SCHEMAS[name];
       var docs = [], q = "";
       var defaults = D[name] && D[name].length ? D[name].length : 0;
-      var placeFieldDef = S.fields.filter(function (f) { return f.key === "place"; })[0] || null;
-      var placeFilter = "all";
 
       root.innerHTML =
         '<div class="panel-head"><div><h2>' + esc(S.title) + ' <span class="pill" id="countPill"></span></h2><p>' + esc(S.desc) + '</p></div>' +
@@ -418,28 +390,14 @@
         '<form class="form-card" id="itemForm" hidden><h3 id="formTitle"></h3><div class="form-grid" id="formFields"></div>' +
         '<div class="form-actions"><button class="btn btn-primary" type="submit" id="submitBtn">حفظ</button><button class="btn btn-ghost" type="button" id="cancelBtn">إلغاء</button></div></form>' +
         '<div class="toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="listSearch" placeholder="بحث…" /></label></div>' +
-        (placeFieldDef ? '<div class="chips place-filter" id="placeChips" aria-label="فلترة حسب مكان الظهور"></div>' : "") +
         '<div class="item-list" id="itemList"><div class="empty-state">جاري التحميل…</div></div>';
 
       var form = $("#itemForm");
 
       function nextOrder() { return docs.reduce(function (m, d) { return Math.max(m, d.order || 0); }, 0) + 1; }
 
-      function drawPlaceChips() {
-        var pc = $("#placeChips"); if (!pc || !placeFieldDef) return;
-        var P = window.TWINS_PLACE;
-        var counts = {};
-        docs.forEach(function (d) { ((P ? P.list(d) : (d.place || []))).forEach(function (k) { counts[k] = (counts[k] || 0) + 1; }); });
-        pc.innerHTML = [["all", "كل الأماكن", docs.length]].concat(placeFieldDef.options.map(function (o) {
-          return [o[0], o[1], counts[o[0]] || 0];
-        })).map(function (c) {
-          return '<button type="button" data-place="' + c[0] + '" class="' + (placeFilter === c[0] ? "active" : "") + '">' + c[1] + ' (' + c[2] + ')</button>';
-        }).join("");
-      }
-
       function draw() {
         $("#countPill").textContent = docs.length;
-        drawPlaceChips();
         var list = $("#itemList");
         if (!docs.length) {
           list.innerHTML = '<div class="empty-state">' + (defaults
@@ -448,19 +406,13 @@
           var sb = $("#seedBtn"); if (sb) sb.onclick = doSeed;
           return;
         }
-        var P = window.TWINS_PLACE;
-        var shown = docs.filter(function (d) {
-          if (q && (S.listTitle(d) + " " + S.listSub(d)).toLowerCase().indexOf(q) < 0) return false;
-          if (placeFilter !== "all" && (!P || P.list(d).indexOf(placeFilter) < 0)) return false;
-          return true;
-        });
-        if (!shown.length) { list.innerHTML = '<div class="empty-state">مفيش نتائج مطابقة للفلتر.</div>'; return; }
+        var shown = docs.filter(function (d) { return !q || (S.listTitle(d) + " " + S.listSub(d)).toLowerCase().indexOf(q) > -1; });
+        if (!shown.length) { list.innerHTML = '<div class="empty-state">مفيش نتائج للبحث.</div>'; return; }
         list.innerHTML = shown.map(function (d) {
           var i = docs.indexOf(d), prot = S.protectId && d.id === S.protectId;
           return '<div class="item-row' + (d.active === false ? " is-hidden" : "") + '" data-id="' + esc(d._id) + '">' +
             (S.thumb ? '<div class="item-thumb">' + S.thumb(d) + '</div>' : "") +
-            '<div class="item-main"><b>' + esc(S.listTitle(d)) + (d.active === false ? '<span class="pill warn">مخفي</span>' : "") + (d.hot ? '<span class="pill new">مميز</span>' : "") + '</b><small>' + esc(S.listSub(d)) + '</small>' +
-            (P && P.list(d).length ? '<span class="place-badges">' + P.badges(d) + '</span>' : "") + '</div>' +
+            '<div class="item-main"><b>' + esc(S.listTitle(d)) + (d.active === false ? '<span class="pill warn">مخفي</span>' : "") + (d.hot ? '<span class="pill new">مميز</span>' : "") + '</b><small>' + esc(S.listSub(d)) + '</small></div>' +
             '<div class="item-actions">' +
             '<button class="icon-btn" data-a="up" title="لأعلى"' + (i === 0 || q ? " disabled" : "") + '>▲</button>' +
             '<button class="icon-btn" data-a="down" title="لأسفل"' + (i === docs.length - 1 || q ? " disabled" : "") + '>▼</button>' +
@@ -512,18 +464,6 @@
       };
       $("#cancelBtn").onclick = function () { form.hidden = true; };
       $("#listSearch").addEventListener("input", function () { q = this.value.trim().toLowerCase(); draw(); });
-
-      var chipsBox = $("#placeChips");
-      if (chipsBox) chipsBox.addEventListener("click", function (e) {
-        var b = e.target.closest("[data-place]"); if (!b) return;
-        placeFilter = b.getAttribute("data-place") || "all";
-        draw();
-      });
-
-      form.addEventListener("change", function (e) {
-        var cb = e.target.closest("[data-check]"); if (!cb) return;
-        var lab = cb.closest(".place-check"); if (lab) lab.classList.toggle("on", cb.checked);
-      });
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();

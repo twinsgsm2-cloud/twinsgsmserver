@@ -170,17 +170,3 @@
 .pl-side .img-field { grid-template-columns: 1fr; }
 @media (max-width: 1000px) { .pl-body { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .pl-grid { grid-template-columns: 1fr 1fr; } .pl-head { padding: 12px 14px; } .pl-body { padding: 14px; } }
-
-/* ---------- وجهات النشر (مكان ظهور المحتوى) ---------- */
-.place-checks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
-.place-check { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 800; cursor: pointer; transition: .15s; }
-.place-check input { width: 14px; height: 14px; margin: 0; accent-color: var(--orange); cursor: pointer; }
-.place-check.on { border-color: var(--orange); background: var(--orange-soft); color: var(--orange-2, var(--orange)); }
-.place-check:hover { border-color: var(--line-strong); }
-.place-filter { margin: 0 0 14px; }
-.place-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.place-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); }
-.place-badge.place-home { color: #7dd3fc; border-color: rgba(125,211,252,.35); }
-.place-badge.place-server { color: #c4b5fd; border-color: rgba(196,181,253,.35); }
-.place-badge.place-pro { color: #fbbf24; border-color: rgba(251,191,36,.4); }
-.place-badge.place-tools { color: #86efac; border-color: rgba(134,239,172,.35); }
