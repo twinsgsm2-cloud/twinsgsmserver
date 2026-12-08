@@ -77,7 +77,8 @@ A.SUPERS = ["twinsgsm2@gmail.com"];
   A.kb = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + " ميجا" : Math.round(b / 1024) + " كيلوبايت"; };
 
   A.compress = function (file, o) {
-    o = Object.assign({ maxW: 1200, maxH: 1200, maxBytes: 230 * 1024 }, o || {});
+    // auto:true = المقاس (العرض والارتفاع) يتاخد اوتوماتيك من الصورة الأصلية من غير حد ثابت
+    o = Object.assign({ maxW: 1200, maxH: 1200, maxBytes: 230 * 1024, auto: false }, o || {});
     return new Promise(function (resolve, reject) {
       if (!file || !/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) {
         reject(new Error("نوع الملف غير مدعوم. استخدم صورة PNG أو JPG أو WebP."));
@@ -89,9 +90,15 @@ A.SUPERS = ["twinsgsm2@gmail.com"];
       img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("تعذر قراءة الصورة.")); };
       img.onload = function () {
         URL.revokeObjectURL(url);
-        var scale = Math.min(1, o.maxW / img.width, o.maxH / img.height);
-        var w = Math.max(1, Math.round(img.width * scale));
-        var h = Math.max(1, Math.round(img.height * scale));
+        var w, h;
+        if (o.auto) {
+          w = Math.max(1, img.naturalWidth || img.width);
+          h = Math.max(1, img.naturalHeight || img.height);
+        } else {
+          var scale = Math.min(1, o.maxW / img.width, o.maxH / img.height);
+          w = Math.max(1, Math.round(img.width * scale));
+          h = Math.max(1, Math.round(img.height * scale));
+        }
         var type = webpOk ? "image/webp" : "image/jpeg";
         var q = 0.84, data = "";
         for (var i = 0; i < 8; i++) {
