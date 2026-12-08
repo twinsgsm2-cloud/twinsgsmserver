@@ -256,7 +256,27 @@
       }
     }).catch(function () { /* استخدم الكاش أو الافتراضي */ });
 
-    return Promise.all(tasks.concat([contactTask, settingsTask, plansTask, serverSettingsTask])).then(function () {
+    /* ربط الأقسام ببعض: أي عنصر في السيرفر متحدد له «الرئيسية» يظهر هنا كمان */
+    var P = window.TWINS_PLACE;
+    var cross = { tools: [], works: [] };
+    var crossToolsTask = P ? fb.db.collection("serverTools").get().then(function (snap) {
+      cross.tools = snap.docs.map(function (d, i) { var x = d.data() || {}; x._id = d.id; if (typeof x.order !== "number") x.order = i; return x; })
+        .filter(function (x) { return x.active !== false && P.explicit(x, "home"); })
+        .map(function (x, i) {
+          return { _id: "srv_" + x._id, name: x.name, desc: x.desc, image: x.image, tag: x.tag, category: "", version: "", size: "", file: x.link || "#", hot: false, order: 1000 + i, _from: "server" };
+        });
+    }).catch(function () { /* تجاهل */ }) : Promise.resolve();
+    var crossWorksTask = P ? fb.db.collection("serverResults").get().then(function (snap) {
+      cross.works = snap.docs.map(function (d, i) { var x = d.data() || {}; x._id = d.id; if (typeof x.order !== "number") x.order = i; return x; })
+        .filter(function (x) { return x.active !== false && P.explicit(x, "home"); })
+        .map(function (x, i) {
+          return { _id: "srv_" + x._id, brand: x.tool || x.subscriber || "TWINS GSM", model: x.device || "جهاز", desc: x.note || x.service || "", image: x.after || x.before || "", category: "other", order: 1000 + i, _from: "server" };
+        });
+    }).catch(function () { /* تجاهل */ }) : Promise.resolve();
+
+    return Promise.all(tasks.concat([contactTask, settingsTask, plansTask, serverSettingsTask, crossToolsTask, crossWorksTask])).then(function () {
+      if (cross.tools.length) D.tools = (D.tools || []).concat(cross.tools);
+      if (cross.works.length) D.works = (D.works || []).concat(cross.works);
       return resolveToolFiles();
     }).then(function () {
       renderAll();
@@ -408,7 +428,8 @@
   function paintWork() {
     var grid = $("#workGrid");
     if (!grid) return;
-    var works = D.works || [];
+    var P = window.TWINS_PLACE;
+    var works = (D.works || []).filter(function (w) { return !P || P.has(w, "home"); });
     var list = currentWorkFilter === "all" ? works : works.filter(function (w) { return w.category === currentWorkFilter; });
 
     grid.innerHTML = list.map(function (w) {
@@ -454,6 +475,8 @@
     if (!grid) return;
 
     var list = (D.tools || []).filter(function (t) {
+      var P = window.TWINS_PLACE;
+      if (P && !P.has(t, "home")) return false;
       var okCat = currentToolFilter === "all" || t.category === currentToolFilter;
       var text = [t.name, t.desc, t.tag].join(" ").toLowerCase();
       return okCat && text.indexOf(toolQuery) !== -1;

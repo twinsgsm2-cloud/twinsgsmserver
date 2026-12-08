@@ -71,7 +71,7 @@
     { id: "serverSettings", label: "إعدادات السيرفر" }
   ];
   var at = -1;
-  A.NAV.forEach(function (n, i) { if (n.g === "محتوى الموقع") at = i; });
+  A.NAV.forEach(function (n, i) { if (n.g === "محتوى الرئيسية") at = i; });
   A.NAV.splice.apply(A.NAV, [at < 0 ? A.NAV.length : at, 0].concat(SERVER_NAV));
   A.NAV.forEach(function (n) { if (n.id) n.ico = svg(n.id); });
 
@@ -596,6 +596,7 @@
       { key: "subscriber", label: "اسم المشترك (اختياري)", type: "text" },
       { key: "date", label: "التاريخ (نص حر)", type: "text" },
       { key: "note", label: "ملاحظة", type: "textarea", full: true },
+      A.placeField(["server", "home"], ["server"]),
       ACTIVE
     ]
   };
@@ -609,6 +610,7 @@
       { key: "tag", label: "الوسم (FRP / Flash ...)", type: "text" },
       { key: "link", label: "رابط التحميل", type: "text", full: true, ltr: true, hint: "اتركه فاضي لتظهر «قريباً»." },
       { key: "desc", label: "ملاحظة قصيرة", type: "textarea", full: true },
+      A.placeField(["server", "home", "tools", "pro"], ["server"]),
       ACTIVE
     ]
   };

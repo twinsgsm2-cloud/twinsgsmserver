@@ -44,7 +44,7 @@
       var latest = data.requests.slice().sort(byNewest).slice(0, 5);
 
       root.innerHTML =
-        '<div class="quick"><button class="btn btn-primary btn-sm" data-go="works">+ إضافة عمل</button><button class="btn btn-ghost btn-sm" data-go="tools">+ إضافة أداة</button><button class="btn btn-ghost btn-sm" data-go="media">⬆ رفع صور</button><button class="btn btn-ghost btn-sm" data-go="settings">🎛 تعديل نصوص الموقع</button></div>' +
+        '<div class="quick"><button class="btn btn-primary btn-sm" data-go="works">+ إضافة عمل</button><button class="btn btn-ghost btn-sm" data-go="tools">+ إضافة أداة</button><button class="btn btn-ghost btn-sm" data-go="serverTools">+ أداة سيرفر</button><button class="btn btn-ghost btn-sm" data-go="proVault">+ محتوى PRO</button><button class="btn btn-ghost btn-sm" data-go="media">⬆ رفع صور</button><button class="btn btn-ghost btn-sm" data-go="settings">🎛 إعدادات الموقع</button></div>' +
         '<div class="overview-grid">' + cards.map(function (c) {
           return '<button type="button" class="ov-card" data-go="' + c[0] + '"><span class="ico">' + c[2] + '</span><b>' + data[c[0]].length + '</b><span>' + c[1] + (c[0] === "requests" && newReq ? " · " + newReq + " جديد" : "") + '</span></button>';
         }).join("") + '</div>' +

@@ -1,0 +1,17 @@
+{
+  "name": "TWINS GSM",
+  "short_name": "TWINS GSM",
+  "description": "حلول السوفت وير والشبكات — سيرفر، أدوات، وعضويات PRO.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08090b",
+  "theme_color": "#ff7a1a",
+  "icons": [
+    { "src": "favicon-32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "logo-tile-64.png", "sizes": "64x64", "type": "image/png" },
+    { "src": "logo-tile-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "logo-tile.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
