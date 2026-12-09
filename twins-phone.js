@@ -97,8 +97,12 @@
   tick(); setInterval(tick, 20000);
 
   /* ---------- ويدجت الإحصاء + كروت عائمة (من بيانات الموقع) ---------- */
+  var lastSig = "";
   function fillStats() {
     var st = data().stats || [];
+    var sig = JSON.stringify(st.slice(0, 3));
+    if (sig === lastSig) return;
+    lastSig = sig;
     var w = $("twpWidget");
     if (w) {
       w.innerHTML = st.length
@@ -169,7 +173,7 @@
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !view.hidden) goHome(); });
   document.addEventListener("twins:data", fillStats);
-  setTimeout(fillStats, 1500);
+  setInterval(fillStats, 2000); // يلقط تعديلات لوحة التحكم أول ما تتحمّل من Firebase
 
   /* ---------- ميلان ثلاثي الأبعاد مع الماوس ---------- */
   var tilt = $("twpTilt");
