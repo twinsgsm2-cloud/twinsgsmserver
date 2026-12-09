@@ -206,3 +206,13 @@
   .item-main small { white-space: normal; }
   .item-actions { width: 100%; justify-content: flex-end; }
 }
+
+/* ---------- استيراد أدوات بين الأقسام ---------- */
+.imp-list { display: grid; gap: 8px; max-height: min(52vh, 420px); overflow: auto; margin: 14px 0 4px; padding-inline-end: 4px; }
+.imp-row { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; cursor: pointer; background: rgba(255,255,255,.02); }
+.imp-row:hover { border-color: var(--orange); }
+.imp-row.is-have { opacity: .55; cursor: default; }
+.imp-row input { width: 18px; height: 18px; accent-color: var(--orange); flex: 0 0 auto; }
+.imp-main { display: grid; min-width: 0; flex: 1; }
+.imp-main b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-main small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

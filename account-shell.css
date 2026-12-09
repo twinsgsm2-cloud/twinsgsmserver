@@ -91,3 +91,28 @@
 
 /* وضوح عناوين الحقول في الوضعين الفاتح والداكن */
 .acc2 .field.compact > span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12.5px; font-weight: 800; }
+
+/* ---------- تبويبات الإعدادات (أقسام) ---------- */
+.set-nav { display: flex; gap: 6px; padding: 6px; margin-bottom: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; position: sticky; top: 8px; z-index: 5; }
+.set-nav::-webkit-scrollbar { display: none; }
+.set-nav button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: 800 13.5px Cairo, sans-serif; cursor: pointer; white-space: nowrap; }
+.set-nav button i { font-style: normal; font-size: 16px; }
+.set-nav button.on { background: var(--orange); color: #1a0d00; }
+.set-nav button:focus-visible { outline: 2px solid rgba(var(--orange-rgb), .6); outline-offset: 2px; }
+.set-panel[hidden] { display: none; }
+.set-panel { animation: acc2In .2s ease both; }
+.set-field { display: grid; gap: 8px; margin-bottom: 16px; }
+.set-field:last-child { margin-bottom: 0; }
+.set-field > b { font-size: 13px; color: var(--muted); }
+.set-seg { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+
+/* حجم الخط وإيقاف الحركة (من التفضيلات) */
+html[data-acc-font="lg"] .acc2-main, html[data-acc-font="lg"] .account-top { zoom: 1.1; }
+html[data-acc-font="xl"] .acc2-main, html[data-acc-font="xl"] .account-top { zoom: 1.22; }
+html[data-acc-motion="off"] .acc2 *, html[data-acc-motion="off"] .acc2 *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+@media (max-width: 760px) {
+  .set-nav { top: 4px; margin-inline: -4px; }
+  .set-nav button { flex: 1 1 0; padding: 10px 10px; font-size: 12.5px; flex-direction: column; gap: 2px; }
+  .set-nav button i { font-size: 18px; }
+}

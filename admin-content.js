@@ -386,7 +386,7 @@
 
       root.innerHTML =
         '<div class="panel-head"><div><h2>' + esc(S.title) + ' <span class="pill" id="countPill"></span></h2><p>' + esc(S.desc) + '</p></div>' +
-        '<div class="head-actions"><button class="btn btn-primary btn-sm" type="button" id="addBtn">+ إضافة جديد</button></div></div>' +
+        '<div class="head-actions">' + (S.importFrom ? '<button class="btn btn-ghost btn-sm" type="button" id="importBtn">⤓ استيراد من ' + esc(S.importFrom.label) + '</button>' : '') + '<button class="btn btn-primary btn-sm" type="button" id="addBtn">+ إضافة جديد</button></div></div>' +
         '<form class="form-card" id="itemForm" hidden><h3 id="formTitle"></h3><div class="form-grid" id="formFields"></div>' +
         '<div class="form-actions"><button class="btn btn-primary" type="submit" id="submitBtn">حفظ</button><button class="btn btn-ghost" type="button" id="cancelBtn">إلغاء</button></div></form>' +
         '<div class="toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="listSearch" placeholder="بحث…" /></label></div>' +
@@ -418,6 +418,7 @@
             '<button class="icon-btn" data-a="down" title="لأسفل"' + (i === docs.length - 1 || q ? " disabled" : "") + '>▼</button>' +
             (S.fields.some(function (f) { return f.key === "active"; }) ? '<button class="icon-btn" data-a="toggle" title="' + (d.active === false ? "إظهار" : "إخفاء") + '">' + (d.active === false ? "🙈" : "👁") + '</button>' : "") +
             (prot ? "" : '<button class="icon-btn" data-a="dup" title="نسخ">⧉</button>') +
+            (S.sendTo ? '<button class="icon-btn" data-a="send" title="نسخ إلى ' + esc(S.sendTo.label) + '">⇄</button>' : "") +
             '<button class="icon-btn" data-a="edit" title="تعديل">✎</button>' +
             (prot ? "" : '<button class="icon-btn danger" data-a="del" title="حذف">🗑</button>') + '</div></div>';
         }).join("");
@@ -451,6 +452,64 @@
             form.scrollIntoView({ behavior: "smooth", block: "start" });
           });
       }
+
+
+      /* ---------- نقل/استيراد عناصر بين قسمين (مثلاً أدوات السيرفر ⇄ أدوات البرو) ---------- */
+      function sameItem(target, src, srcCol, srcTitleKey) {
+        return (target.srcCol === srcCol && target.srcId === src._id) ||
+          (String(target[S.titleKey] || "").trim().toLowerCase() === String(src[srcTitleKey] || "").trim().toLowerCase() && !!target[S.titleKey]);
+      }
+      function ensureSeeded() {
+        if (!docs.length && defaults) return A.seed([name], false).then(function () { return reload(); });
+        return Promise.resolve();
+      }
+      function importItems(cfg, items) {
+        return ensureSeeded().then(function () {
+          var o = nextOrder(), ops = [];
+          items.forEach(function (it) {
+            var data = cfg.map(it); data.srcCol = cfg.col; data.srcId = it._id; data.order = o++;
+            ops.push({ type: "set", ref: A.col(name).doc(), data: data });
+          });
+          return A.batchRun(ops, 20).then(function () { return reload(); }).then(function () { return ops.length; });
+        });
+      }
+      function openImport() {
+        var cfg = S.importFrom, T = SCHEMAS[cfg.col];
+        Promise.all([A.list(cfg.col), A.list(name)]).then(function (r) {
+          var src = r[0], mine = r[1];
+          if (!src.length) { A.toast("قسم «" + cfg.label + "» فاضي — مفيش حاجة تتستورد.", true); return; }
+          var rows = src.map(function (it, i) {
+            var have = mine.some(function (t) { return sameItem(t, it, cfg.col, T.titleKey); });
+            return '<label class="imp-row' + (have ? " is-have" : "") + '"><input type="checkbox" data-i="' + i + '"' + (have ? " disabled" : " checked") + ' />' +
+              '<span class="imp-main"><b>' + esc(T.listTitle(it)) + '</b><small>' + esc(T.listSub(it)) + '</small></span>' +
+              (have ? '<span class="pill ok">موجودة</span>' : "") + '</label>';
+          }).join("");
+          var box = A.modal.open('<h3>استيراد من ' + esc(cfg.label) + '</h3><p>اختار الأدوات اللي عايز تضيفها هنا. بتتنقل بالصورة والاسم والرابط والوصف من غير ما تكتب حاجة تاني، وبعد كده تقدر تعدّل كل نسخة لوحدها.</p>' +
+            '<div class="imp-list">' + rows + '</div>' +
+            '<div class="modal-actions"><button class="btn btn-primary" data-go>استيراد المحدد</button><button class="btn btn-ghost" data-all>تحديد الكل</button><button class="btn btn-ghost" data-x>إلغاء</button></div>');
+          $("[data-x]", box).onclick = function () { A.modal.close(); };
+          $("[data-all]", box).onclick = function () { box.querySelectorAll("input[type=checkbox]:not(:disabled)").forEach(function (c) { c.checked = true; }); };
+          $("[data-go]", box).onclick = function () {
+            var picked = [].slice.call(box.querySelectorAll("input[type=checkbox]:checked")).map(function (c) { return src[+c.getAttribute("data-i")]; });
+            if (!picked.length) { A.toast("اختار أداة واحدة على الأقل.", true); return; }
+            this.disabled = true; this.textContent = "جاري الاستيراد…";
+            importItems(cfg, picked).then(function (n) { A.modal.close(); A.toast("تم استيراد " + n + " عنصر ✓"); })
+              .catch(function (er) { A.modal.close(); A.toast(A.errMsg(er), true); });
+          };
+        }).catch(function (er) { A.toast(A.errMsg(er), true); });
+      }
+      function sendOne(doc) {
+        var cfg = S.sendTo, T = SCHEMAS[cfg.col];
+        A.list(cfg.col).then(function (list) {
+          if (list.some(function (t) { return (t.srcCol === name && t.srcId === doc._id) || String(t[T.titleKey] || "").trim().toLowerCase() === String(doc[S.titleKey] || "").trim().toLowerCase(); })) {
+            A.toast("«" + S.listTitle(doc) + "» موجودة بالفعل في " + cfg.label, true); return;
+          }
+          var data = cfg.map(doc); data.srcCol = name; data.srcId = doc._id;
+          data.order = list.reduce(function (m, d) { return Math.max(m, d.order || 0); }, 0) + 1;
+          return A.col(cfg.col).add(data).then(function () { A.toast("تم النسخ إلى " + cfg.label + " ✓"); });
+        }).catch(function (er) { A.toast(A.errMsg(er), true); });
+      }
+      var impBtn = $("#importBtn"); if (impBtn) impBtn.onclick = openImport;
 
       $("#addBtn").onclick = function () {
         if (!docs.length && defaults) {
@@ -491,6 +550,7 @@
         var doc = docs.filter(function (d) { return d._id === id; })[0]; if (!doc) return;
         var act = b.getAttribute("data-a");
         if (act === "edit") openForm(doc);
+        else if (act === "send") sendOne(doc);
         else if (act === "toggle") A.col(name).doc(id).update({ active: doc.active === false }).then(reload).catch(function (er) { A.toast(A.errMsg(er), true); });
         else if (act === "dup") {
           var copy = Object.assign({}, doc); delete copy._id; copy.order = nextOrder();

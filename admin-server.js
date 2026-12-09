@@ -621,5 +621,31 @@
       ACTIVE
     ]
   };
+
+  /* ربط أدوات السيرفر ⇄ أدوات البرو (نسخ بنفس الصورة والاسم والرابط والوصف من غير إعادة كتابة) */
+  var toPro = function (d) {
+    return { image: d.image || "", name: d.name || "", desc: d.desc || "", tag: d.tag || "", file: d.link && d.link !== "#" ? d.link : "#", version: "v1.0", size: "", category: "", hot: false, active: d.active !== false };
+  };
+  var toServer = function (d) {
+    return { image: d.image || "", name: d.name || "", desc: d.desc || "", tag: d.tag || "", link: d.file && d.file !== "#" ? d.file : "", active: d.active !== false };
+  };
+  A.SCHEMAS.tools.importFrom = { col: "serverTools", label: "أدوات السيرفر", map: toPro };
+  A.SCHEMAS.tools.sendTo = null;
+  A.SCHEMAS.serverTools.importFrom = { col: "tools", label: "أدوات البرو", map: toServer };
+  A.SCHEMAS.serverTools.sendTo = { col: "tools", label: "أدوات البرو", map: toPro };
+  A.SCHEMAS.tools.sendTo = { col: "serverTools", label: "أدوات السيرفر", map: toServer };
+
+  /* ربط عمليات المشتركين ⇄ معرض الأعمال (عملياتنا) */
+  var workToResult = function (d) {
+    return { before: "", after: d.image || "", device: [d.brand, d.model].filter(Boolean).join(" "), service: "", tool: "", category: "other", subscriber: "", date: "", note: d.desc || "", active: d.active !== false };
+  };
+  var resultToWork = function (d) {
+    var dev = String(d.device || "").trim(), i = dev.indexOf(" ");
+    return { image: d.after || d.before || "", brand: i > 0 ? dev.slice(0, i) : dev, model: i > 0 ? dev.slice(i + 1) : dev, category: "other", desc: [d.service, d.note].filter(Boolean).join(" — "), active: d.active !== false };
+  };
+  A.SCHEMAS.works.importFrom = { col: "serverResults", label: "عمليات المشتركين", map: resultToWork };
+  A.SCHEMAS.works.sendTo = { col: "serverResults", label: "عمليات المشتركين", map: workToResult };
+  A.SCHEMAS.serverResults.importFrom = { col: "works", label: "عملياتنا (معرض الأعمال)", map: workToResult };
+  A.SCHEMAS.serverResults.sendTo = { col: "works", label: "عملياتنا (معرض الأعمال)", map: resultToWork };
   ["serverResults", "serverTools", "serverFaqs"].forEach(function (n) { A.views[n] = A.collectionView(n); });
 })(window.ADM);

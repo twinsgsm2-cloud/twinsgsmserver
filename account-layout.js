@@ -61,5 +61,6 @@
   shell.addEventListener("click", function (e) { var g = e.target.closest("[data-go]"); if (g) show(g.getAttribute("data-go")); });
   window.addEventListener("hashchange", function () { show((location.hash || "").slice(1), true); });
   window.TWINS_ACC_SHOW = show;
-  show((location.hash || "").slice(1) || "home", true);
+  var saved = ""; try { saved = localStorage.getItem("twins-acc-tab") || ""; } catch (e) {}
+  show((location.hash || "").slice(1) || saved || "home", true);
 })();
