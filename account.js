@@ -485,6 +485,10 @@
         "auth/unauthorized-domain": "الدومين ده مش مضاف في Authentication ← Settings ← Authorized domains: " + location.hostname,
         "auth/invalid-api-key": "مفتاح Firebase غير صحيح. راجع firebase-config.js.",
         "auth/network-request-failed": "تعذر الاتصال. تأكد من الإنترنت.",
+        "auth/operation-not-supported-in-this-environment": "المتصفح ده (غالباً جوه تطبيق فيسبوك/تليجرام/واتساب) مش بيدعم دخول جوجل. افتح الرابط في Chrome أو Safari.",
+        "auth/web-storage-unsupported": "المتصفح بيمنع التخزين (Cookies). فعّلها أو اخرج من وضع التصفح الخفي وجرّب تاني.",
+        "auth/cancelled-popup-request": "اتفتحت أكتر من نافذة. اقفلهم وجرّب تاني.",
+        "auth/internal-error": "خطأ داخلي من Firebase — غالباً Google مش مفعّل أو SHA/الدومين مش مصرّح. راجع Authentication.",
         "permission-denied": "تسجيل الدخول نجح لكن Firestore رفض الكتابة. انشر firestore.rules وتأكد إن قاعدة Firestore متعملة في المشروع الجديد.",
         "failed-precondition": "قاعدة Firestore مش متعملة في المشروع. أنشئها من Firebase Console ← Firestore Database."
       };
