@@ -622,30 +622,35 @@
     ]
   };
 
-  /* ربط أدوات السيرفر ⇄ أدوات البرو (نسخ بنفس الصورة والاسم والرابط والوصف من غير إعادة كتابة) */
-  var toPro = function (d) {
-    return { image: d.image || "", name: d.name || "", desc: d.desc || "", tag: d.tag || "", file: d.link && d.link !== "#" ? d.link : "#", version: "v1.0", size: "", category: "", hot: false, active: d.active !== false };
-  };
-  var toServer = function (d) {
-    return { image: d.image || "", name: d.name || "", desc: d.desc || "", tag: d.tag || "", link: d.file && d.file !== "#" ? d.file : "", active: d.active !== false };
-  };
-  A.SCHEMAS.tools.importFrom = { col: "serverTools", label: "أدوات السيرفر", map: toPro };
-  A.SCHEMAS.tools.sendTo = null;
-  A.SCHEMAS.serverTools.importFrom = { col: "tools", label: "أدوات البرو", map: toServer };
-  A.SCHEMAS.serverTools.sendTo = { col: "tools", label: "أدوات البرو", map: toPro };
-  A.SCHEMAS.tools.sendTo = { col: "serverTools", label: "أدوات السيرفر", map: toServer };
-
-  /* ربط عمليات المشتركين ⇄ معرض الأعمال (عملياتنا) */
-  var workToResult = function (d) {
-    return { before: "", after: d.image || "", device: [d.brand, d.model].filter(Boolean).join(" "), service: "", tool: "", category: "other", subscriber: "", date: "", note: d.desc || "", active: d.active !== false };
-  };
-  var resultToWork = function (d) {
+  /* ربط الأقسام ببعض: نسخ بنفس الصورة والاسم والرابط والوصف من غير إعادة كتابة.
+     in  = تحويل عنصر من القسم الآخر إلى شكل القسم ده، out = العكس.
+     ملحوظة: اليوزر والباسورد في «محتوى PRO» مش بيتنقلوا أبداً لأن الأقسام التانية عامة. */
+  var tools2pro = function (d) { return { image: d.image || "", title: d.name || "", url: d.file && d.file !== "#" ? d.file : "", notes: d.desc || "", forAll: false, active: d.active !== false }; };
+  var pro2tools = function (d) { return { image: d.image || "", name: d.title || "", desc: d.notes || "", tag: "", file: d.url || "#", version: "v1.0", size: "", category: "", hot: false, active: d.active !== false }; };
+  var st2pro = function (d) { return { image: d.image || "", title: d.name || "", url: d.link && d.link !== "#" ? d.link : "", notes: d.desc || "", forAll: false, active: d.active !== false }; };
+  var pro2st = function (d) { return { image: d.image || "", name: d.title || "", desc: d.notes || "", tag: "", link: d.url || "", active: d.active !== false }; };
+  var tools2st = function (d) { return { image: d.image || "", name: d.name || "", desc: d.desc || "", tag: d.tag || "", link: d.file && d.file !== "#" ? d.file : "", active: d.active !== false }; };
+  var st2tools = function (d) { return { image: d.image || "", name: d.name || "", desc: d.desc || "", tag: d.tag || "", file: d.link && d.link !== "#" ? d.link : "#", version: "v1.0", size: "", category: "", hot: false, active: d.active !== false }; };
+  var work2res = function (d) { return { before: "", after: d.image || "", device: [d.brand, d.model].filter(Boolean).join(" "), service: "", tool: "", category: "other", subscriber: "", date: "", note: d.desc || "", active: d.active !== false }; };
+  var res2work = function (d) {
     var dev = String(d.device || "").trim(), i = dev.indexOf(" ");
     return { image: d.after || d.before || "", brand: i > 0 ? dev.slice(0, i) : dev, model: i > 0 ? dev.slice(i + 1) : dev, category: "other", desc: [d.service, d.note].filter(Boolean).join(" — "), active: d.active !== false };
   };
-  A.SCHEMAS.works.importFrom = { col: "serverResults", label: "عمليات المشتركين", map: resultToWork };
-  A.SCHEMAS.works.sendTo = { col: "serverResults", label: "عمليات المشتركين", map: workToResult };
-  A.SCHEMAS.serverResults.importFrom = { col: "works", label: "عملياتنا (معرض الأعمال)", map: workToResult };
-  A.SCHEMAS.serverResults.sendTo = { col: "works", label: "عملياتنا (معرض الأعمال)", map: resultToWork };
+  var HINT_PRO = "اليوزر والباسورد مش بيتنقلوا. والنسخة في الأقسام التانية بتظهر للزوار كلهم مش لأعضاء PRO بس.";
+  A.SCHEMAS.proVault.links = [
+    { col: "tools", label: "الأدوات (الموقع)", in: tools2pro, out: pro2tools },
+    { col: "serverTools", label: "أدوات السيرفر", in: st2pro, out: pro2st }
+  ];
+  A.SCHEMAS.proVault.alsoHint = HINT_PRO;
+  A.SCHEMAS.tools.links = [
+    { col: "serverTools", label: "أدوات السيرفر", in: st2tools, out: tools2st },
+    { col: "proVault", label: "محتوى PRO", in: pro2tools, out: tools2pro }
+  ];
+  A.SCHEMAS.serverTools.links = [
+    { col: "tools", label: "الأدوات (الموقع)", in: tools2st, out: st2tools },
+    { col: "proVault", label: "محتوى PRO", in: pro2st, out: st2pro }
+  ];
+  A.SCHEMAS.works.links = [{ col: "serverResults", label: "عمليات المشتركين", in: res2work, out: work2res }];
+  A.SCHEMAS.serverResults.links = [{ col: "works", label: "عملياتنا (معرض الأعمال)", in: work2res, out: res2work }];
   ["serverResults", "serverTools", "serverFaqs"].forEach(function (n) { A.views[n] = A.collectionView(n); });
 })(window.ADM);

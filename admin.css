@@ -216,3 +216,7 @@
 .imp-main { display: grid; min-width: 0; flex: 1; }
 .imp-main b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .imp-main small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.also-box { padding: 12px 14px; border: 1px dashed var(--line-strong, var(--line)); border-radius: 13px; }
+.also-list { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; }
+.also-list .set-check { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text); cursor: pointer; }
+.also-list input { width: 17px; height: 17px; accent-color: var(--orange); }

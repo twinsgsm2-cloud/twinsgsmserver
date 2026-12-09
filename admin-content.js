@@ -386,7 +386,7 @@
 
       root.innerHTML =
         '<div class="panel-head"><div><h2>' + esc(S.title) + ' <span class="pill" id="countPill"></span></h2><p>' + esc(S.desc) + '</p></div>' +
-        '<div class="head-actions">' + (S.importFrom ? '<button class="btn btn-ghost btn-sm" type="button" id="importBtn">⤓ استيراد من ' + esc(S.importFrom.label) + '</button>' : '') + '<button class="btn btn-primary btn-sm" type="button" id="addBtn">+ إضافة جديد</button></div></div>' +
+        '<div class="head-actions">' + ((S.links || []).length ? '<button class="btn btn-ghost btn-sm" type="button" id="importBtn">⤓ استيراد من ' + ((S.links || []).length === 1 ? esc(S.links[0].label) : '…') + '</button>' : '') + '<button class="btn btn-primary btn-sm" type="button" id="addBtn">+ إضافة جديد</button></div></div>' +
         '<form class="form-card" id="itemForm" hidden><h3 id="formTitle"></h3><div class="form-grid" id="formFields"></div>' +
         '<div class="form-actions"><button class="btn btn-primary" type="submit" id="submitBtn">حفظ</button><button class="btn btn-ghost" type="button" id="cancelBtn">إلغاء</button></div></form>' +
         '<div class="toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="listSearch" placeholder="بحث…" /></label></div>' +
@@ -418,7 +418,7 @@
             '<button class="icon-btn" data-a="down" title="لأسفل"' + (i === docs.length - 1 || q ? " disabled" : "") + '>▼</button>' +
             (S.fields.some(function (f) { return f.key === "active"; }) ? '<button class="icon-btn" data-a="toggle" title="' + (d.active === false ? "إظهار" : "إخفاء") + '">' + (d.active === false ? "🙈" : "👁") + '</button>' : "") +
             (prot ? "" : '<button class="icon-btn" data-a="dup" title="نسخ">⧉</button>') +
-            (S.sendTo ? '<button class="icon-btn" data-a="send" title="نسخ إلى ' + esc(S.sendTo.label) + '">⇄</button>' : "") +
+            ((S.links || []).length ? '<button class="icon-btn" data-a="send" title="نسخ إلى قسم آخر">⇄</button>' : "") +
             '<button class="icon-btn" data-a="edit" title="تعديل">✎</button>' +
             (prot ? "" : '<button class="icon-btn danger" data-a="del" title="حذف">🗑</button>') + '</div></div>';
         }).join("");
@@ -448,66 +448,78 @@
               if (f.type === "select" && v != null) v = String(v);
               return fieldHtml(f, v == null ? "" : v, { refs: refs, editing: !!doc });
             }).join("");
+            if (links().length) $("#formFields").insertAdjacentHTML("beforeend", '<div class="form-field full also-box"><label>انسخها كمان إلى (من غير ما تكتب تاني):</label><div class="also-list">' + links().map(function (l, i) { return '<label class="set-check"><input type="checkbox" data-also="' + i + '" /> ' + esc(l.label) + '</label>'; }).join("") + '</div>' + (S.alsoHint ? '<span class="hint">' + esc(S.alsoHint) + '</span>' : "") + '</div>');
             S.fields.forEach(function (f) { if (f.type === "image") A._img.bind(form, f, doc ? doc[f.key] : ""); });
             form.scrollIntoView({ behavior: "smooth", block: "start" });
           });
       }
 
 
-      /* ---------- نقل/استيراد عناصر بين قسمين (مثلاً أدوات السيرفر ⇄ أدوات البرو) ---------- */
-      function sameItem(target, src, srcCol, srcTitleKey) {
-        return (target.srcCol === srcCol && target.srcId === src._id) ||
-          (String(target[S.titleKey] || "").trim().toLowerCase() === String(src[srcTitleKey] || "").trim().toLowerCase() && !!target[S.titleKey]);
+      /* ---------- نقل/استيراد عناصر بين الأقسام (S.links) ---------- */
+      function links() { return S.links || []; }
+      function lc(v) { return String(v == null ? "" : v).trim().toLowerCase(); }
+      function chooseLink(title, cb) {
+        var L = links();
+        if (L.length === 1) { cb(L[0]); return; }
+        var box = A.modal.open('<h3>' + esc(title) + '</h3><div class="imp-list">' + L.map(function (l, i) { return '<button type="button" class="btn btn-ghost" data-l="' + i + '">' + esc(l.label) + '</button>'; }).join("") + '</div><div class="modal-actions"><button class="btn btn-ghost" data-x>إلغاء</button></div>');
+        $("[data-x]", box).onclick = function () { A.modal.close(); };
+        box.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { A.modal.close(); cb(L[+b.getAttribute("data-l")]); }; });
       }
-      function ensureSeeded() {
-        if (!docs.length && defaults) return A.seed([name], false).then(function () { return reload(); });
-        return Promise.resolve();
-      }
-      function importItems(cfg, items) {
-        return ensureSeeded().then(function () {
-          var o = nextOrder(), ops = [];
-          items.forEach(function (it) {
-            var data = cfg.map(it); data.srcCol = cfg.col; data.srcId = it._id; data.order = o++;
-            ops.push({ type: "set", ref: A.col(name).doc(), data: data });
-          });
-          return A.batchRun(ops, 20).then(function () { return reload(); }).then(function () { return ops.length; });
+      function ensureSeededCol(col) {
+        return A.list(col).then(function (list) {
+          if (!list.length && D[col] && D[col].length) return A.seed([col], false).then(function () { return A.list(col); });
+          return list;
         });
       }
+      // ينسخ بيانات (data) إلى قسم تاني لو مش موجودة فيه بالفعل. بيرجع 1 لو اتنسخت.
+      function pushOne(l, data, sid) {
+        var T = SCHEMAS[l.col], m = l.out(data);
+        return ensureSeededCol(l.col).then(function (list) {
+          if (list.some(function (t) { return (t.srcCol === name && t.srcId === sid) || (lc(t[T.titleKey]) && lc(t[T.titleKey]) === lc(m[T.titleKey])); })) return 0;
+          m.srcCol = name; m.srcId = sid;
+          m.order = list.reduce(function (mx, d) { return Math.max(mx, d.order || 0); }, 0) + 1;
+          return A.col(l.col).add(m).then(function () { return 1; });
+        });
+      }
+      function pushAll(sel, data, sid) {
+        return sel.reduce(function (p, l) { return p.then(function (n) { return pushOne(l, data, sid).then(function (k) { return n + k; }); }); }, Promise.resolve(0));
+      }
       function openImport() {
-        var cfg = S.importFrom, T = SCHEMAS[cfg.col];
-        Promise.all([A.list(cfg.col), A.list(name)]).then(function (r) {
-          var src = r[0], mine = r[1];
-          if (!src.length) { A.toast("قسم «" + cfg.label + "» فاضي — مفيش حاجة تتستورد.", true); return; }
-          var rows = src.map(function (it, i) {
-            var have = mine.some(function (t) { return sameItem(t, it, cfg.col, T.titleKey); });
-            return '<label class="imp-row' + (have ? " is-have" : "") + '"><input type="checkbox" data-i="' + i + '"' + (have ? " disabled" : " checked") + ' />' +
-              '<span class="imp-main"><b>' + esc(T.listTitle(it)) + '</b><small>' + esc(T.listSub(it)) + '</small></span>' +
-              (have ? '<span class="pill ok">موجودة</span>' : "") + '</label>';
-          }).join("");
-          var box = A.modal.open('<h3>استيراد من ' + esc(cfg.label) + '</h3><p>اختار الأدوات اللي عايز تضيفها هنا. بتتنقل بالصورة والاسم والرابط والوصف من غير ما تكتب حاجة تاني، وبعد كده تقدر تعدّل كل نسخة لوحدها.</p>' +
-            '<div class="imp-list">' + rows + '</div>' +
-            '<div class="modal-actions"><button class="btn btn-primary" data-go>استيراد المحدد</button><button class="btn btn-ghost" data-all>تحديد الكل</button><button class="btn btn-ghost" data-x>إلغاء</button></div>');
-          $("[data-x]", box).onclick = function () { A.modal.close(); };
-          $("[data-all]", box).onclick = function () { box.querySelectorAll("input[type=checkbox]:not(:disabled)").forEach(function (c) { c.checked = true; }); };
-          $("[data-go]", box).onclick = function () {
-            var picked = [].slice.call(box.querySelectorAll("input[type=checkbox]:checked")).map(function (c) { return src[+c.getAttribute("data-i")]; });
-            if (!picked.length) { A.toast("اختار أداة واحدة على الأقل.", true); return; }
-            this.disabled = true; this.textContent = "جاري الاستيراد…";
-            importItems(cfg, picked).then(function (n) { A.modal.close(); A.toast("تم استيراد " + n + " عنصر ✓"); })
-              .catch(function (er) { A.modal.close(); A.toast(A.errMsg(er), true); });
-          };
-        }).catch(function (er) { A.toast(A.errMsg(er), true); });
+        chooseLink("استيراد من…", function (l) {
+          var T = SCHEMAS[l.col];
+          Promise.all([A.list(l.col), A.list(name)]).then(function (r) {
+            var src = r[0], mine = r[1];
+            if (!src.length) { A.toast("قسم «" + l.label + "» فاضي — مفيش حاجة تتستورد.", true); return; }
+            var rows = src.map(function (it, i) {
+              var have = mine.some(function (t) { return (t.srcCol === l.col && t.srcId === it._id) || (lc(t[S.titleKey]) && lc(t[S.titleKey]) === lc(l.in(it)[S.titleKey])); });
+              return '<label class="imp-row' + (have ? " is-have" : "") + '"><input type="checkbox" data-i="' + i + '"' + (have ? " disabled" : " checked") + ' />' +
+                '<span class="imp-main"><b>' + esc(T.listTitle(it)) + '</b><small>' + esc(T.listSub(it)) + '</small></span>' +
+                (have ? '<span class="pill ok">موجودة</span>' : "") + '</label>';
+            }).join("");
+            var box = A.modal.open('<h3>استيراد من ' + esc(l.label) + '</h3><p>اختار اللي عايز تضيفه هنا. بيتنقل بالصورة والاسم والرابط والوصف من غير ما تكتب حاجة تاني. بعد كده كل نسخة تتعدّل لوحدها.</p>' +
+              '<div class="imp-list">' + rows + '</div>' +
+              '<div class="modal-actions"><button class="btn btn-primary" data-go>استيراد المحدد</button><button class="btn btn-ghost" data-all>تحديد الكل</button><button class="btn btn-ghost" data-x>إلغاء</button></div>');
+            $("[data-x]", box).onclick = function () { A.modal.close(); };
+            $("[data-all]", box).onclick = function () { box.querySelectorAll("input[type=checkbox]:not(:disabled)").forEach(function (c) { c.checked = true; }); };
+            $("[data-go]", box).onclick = function () {
+              var picked = [].slice.call(box.querySelectorAll("input[type=checkbox]:checked")).map(function (c) { return src[+c.getAttribute("data-i")]; });
+              if (!picked.length) { A.toast("اختار عنصر واحد على الأقل.", true); return; }
+              this.disabled = true; this.textContent = "جاري الاستيراد…";
+              ensureSeededCol(name).then(function () { return A.list(name); }).then(function (cur) {
+                var o = cur.reduce(function (mx, d) { return Math.max(mx, d.order || 0); }, 0) + 1, ops = [];
+                picked.forEach(function (it) { var d = l.in(it); d.srcCol = l.col; d.srcId = it._id; d.order = o++; ops.push({ type: "set", ref: A.col(name).doc(), data: d }); });
+                return A.batchRun(ops, 20).then(function () { return ops.length; });
+              }).then(function (n) { A.modal.close(); A.toast("تم استيراد " + n + " عنصر ✓"); return reload(); })
+                .catch(function (er) { A.modal.close(); A.toast(A.errMsg(er), true); });
+            };
+          }).catch(function (er) { A.toast(A.errMsg(er), true); });
+        });
       }
       function sendOne(doc) {
-        var cfg = S.sendTo, T = SCHEMAS[cfg.col];
-        A.list(cfg.col).then(function (list) {
-          if (list.some(function (t) { return (t.srcCol === name && t.srcId === doc._id) || String(t[T.titleKey] || "").trim().toLowerCase() === String(doc[S.titleKey] || "").trim().toLowerCase(); })) {
-            A.toast("«" + S.listTitle(doc) + "» موجودة بالفعل في " + cfg.label, true); return;
-          }
-          var data = cfg.map(doc); data.srcCol = name; data.srcId = doc._id;
-          data.order = list.reduce(function (m, d) { return Math.max(m, d.order || 0); }, 0) + 1;
-          return A.col(cfg.col).add(data).then(function () { A.toast("تم النسخ إلى " + cfg.label + " ✓"); });
-        }).catch(function (er) { A.toast(A.errMsg(er), true); });
+        chooseLink("نسخ «" + S.listTitle(doc) + "» إلى…", function (l) {
+          pushOne(l, doc, doc._id).then(function (n) { A.toast(n ? "تم النسخ إلى " + l.label + " ✓" : "موجودة بالفعل في " + l.label, !n); })
+            .catch(function (er) { A.toast(A.errMsg(er), true); });
+        });
       }
       var impBtn = $("#importBtn"); if (impBtn) impBtn.onclick = openImport;
 
@@ -535,11 +547,13 @@
         if (missing) { A.toast("حقل مطلوب: " + missing, true); return; }
         var msg = S.validate && S.validate(data, { editing: !!id, docs: docs });
         if (msg) { A.toast(msg, true); return; }
+        var alsoSel = [].slice.call(form.querySelectorAll("[data-also]:checked")).map(function (c) { return links()[+c.getAttribute("data-also")]; });
         var btn = $("#submitBtn"); btn.disabled = true;
         var task;
         if (id) task = A.col(name).doc(id).set(data, { merge: true });
         else { data.order = nextOrder(); task = A.col(name).add(data); }
-        task.then(function () { A.toast(id ? "تم حفظ التعديلات" : "تمت الإضافة"); form.hidden = true; return reload(); })
+        task.then(function (ref) { return pushAll(alsoSel, data, id || (ref && ref.id)); })
+          .then(function (n) { A.toast((id ? "تم حفظ التعديلات" : "تمت الإضافة") + (n ? " + نسخ إلى " + n + " قسم ✓" : "")); form.hidden = true; return reload(); })
           .catch(function (er) { A.toast(A.errMsg(er), true); })
           .then(function () { btn.disabled = false; });
       });
