@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="styles.css?v=2026.12.07-r1" />
   <link rel="stylesheet" href="modern.css?v=2026.12.07-r1" />
   <link rel="stylesheet" href="home-server.css?v=2026.12.07-r1" />
+  <link rel="stylesheet" href="home-extras.css?v=2026.12.10-r2" />
 <!-- TWINS-ICONS:start -->
 <link rel="icon" href="favicon.ico?v=2026.12.09" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2026.12.09" />
@@ -315,11 +316,12 @@
         <div class="reviews-grid" id="reviewsGrid"></div>
         <div class="review-cta">
           <div>
-            <h3 data-cms="review_cta_title">استخدمت خدمتنا؟</h3>
-            <p data-cms="review_cta_text">يسعدنا نسمع رأيك ونضيفه هنا.</p>
+            <h3 data-cms="review_cta_title">جرّبت خدمتنا؟ اكتب تقييمك أو رأيك</h3>
+            <p data-cms="review_cta_text">رأيك يهمنا — بيظهر هنا بعد مراجعة الإدارة.</p>
           </div>
-          <a class="btn btn-outline" id="reviewWhatsapp" href="#" target="_blank" rel="noopener" data-cms="review_cta_btn">شاركنا رأيك</a>
+          <button type="button" class="btn btn-primary" id="reviewOpen" aria-expanded="false" aria-controls="reviewForm">✍️ اكتب تقييمك أو رأيك</button>
         </div>
+        <div class="review-form" id="reviewForm" hidden></div>
       </div>
     </section>
 
@@ -349,6 +351,10 @@
             <span class="contact-icon" aria-hidden="true">✆</span>
             <div><small>واتساب</small><b id="contactPhone" dir="ltr">+20 100 000 0000</b></div>
           </div>
+          <div class="contact-line" hidden>
+            <span class="contact-icon" aria-hidden="true">✆</span>
+            <div><small>رقم تاني</small><b id="contactPhone2" dir="ltr"></b></div>
+          </div>
           <div class="contact-line">
             <span class="contact-icon" aria-hidden="true">✉</span>
             <div><small>إيميل</small><b id="contactEmail" dir="ltr">hello@twinsgsm.example</b></div>
@@ -361,13 +367,22 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
+    <div class="container footer-inner footer-stack">
       <div class="footer-brand">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
         <div><strong><span data-cms="brand_first">TWINS</span> <em data-cms="brand_second">GSM</em></strong><small data-cms="brand_tagline">SOFTWARE & NETWORK SOLUTIONS</small></div>
       </div>
-      <p>© <span id="year"></span> <span data-cms="brand_full">TWINS GSM</span>. <span data-cms="footer_copy">كل الحقوق محفوظة.</span></p>
-      <p class="footer-note"><span data-cms="footer_note">صُنع بحب للشغل الصح 💛</span> · <a href="privacy.html">سياسة الخصوصية</a> · <a href="account.html">حسابي</a> · <a href="admin.html">لوحة التحكم</a></p>
+      <nav class="footer-links" aria-label="روابط سريعة">
+        <a href="#server">السيرفر</a>
+        <a href="#tools">الأدوات</a>
+        <a href="#work">أعمالنا</a>
+        <a href="#reviews">الآراء</a>
+        <a href="#contact">تواصل معنا</a>
+        <a href="account.html">حسابي</a>
+        <a href="privacy.html">سياسة الخصوصية</a>
+      </nav>
+      <p class="footer-copy">© <span id="year"></span> <span data-cms="brand_full">TWINS GSM</span>. <span data-cms="footer_copy">كل الحقوق محفوظة.</span></p>
+      <p class="footer-note" data-cms="footer_note">صُنع بحب للشغل الصح 💛</p>
     </div>
   </footer>
 
@@ -390,8 +405,8 @@
 
   <script src="data.js?v=2026.12.07-r1"></script>
   <script src="server-data.js?v=2026.12.07-r1"></script>
-  <script src="app.js?v=2026.12.07-r1"></script>
-  <script src="comments.js?v=2026.12.07-r1" defer></script>
+  <script src="app.js?v=2026.12.10-r2"></script>
+  <script src="comments.js?v=2026.12.10-r2" defer></script>
   <script src="twins-extra.js?v=2026.12.07-r1"></script>
   <script src="pro-tab.js?v=2026.12.07-r1" defer></script>
   <script src="modern.js?v=2026.12.07-r1" defer></script>

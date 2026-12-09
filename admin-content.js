@@ -680,6 +680,8 @@
       { key: "phoneDisplay", label: "الرقم الظاهر", type: "text", doc: "contact", ltr: true, ph: "+20 100 000 0000", required: true },
       { key: "whatsapp", label: "رقم أو رابط واتساب", type: "text", doc: "contact", ltr: true, full: true, required: true, hint: "اكتب الرقم (مثال 201012345678 أو 01012345678) أو الصق رابط wa.me — وهنكوّن الرابط الصحيح تلقائياً." },
       { key: "waMessage", label: "الرسالة الجاهزة عند فتح واتساب", type: "text", doc: "contact", full: true, ph: "السلام عليكم، عندي جهاز محتاج صيانة سوفت وير" },
+      { key: "phone2", label: "الرقم الثاني الظاهر", type: "text", doc: "contact", ltr: true, ph: "+20 121 288 1889" },
+      { key: "waGroup", label: "لينك جروب واتساب (يظهر مكان زرار واتساب)", type: "text", doc: "contact", ltr: true, full: true, ph: "https://chat.whatsapp.com/…" },
       { key: "email", label: "الإيميل", type: "text", doc: "contact", ltr: true },
       { key: "facebook", label: "رابط فيسبوك", type: "text", doc: "contact", ltr: true, ph: "https://facebook.com/…" },
       { key: "tiktok", label: "رابط تيك توك", type: "text", doc: "contact", ltr: true, ph: "https://tiktok.com/@…" },
@@ -779,7 +781,7 @@
           else target[f.key] = v === "" ? del : v;
         });
         if (bad) { A.toast("حقل مطلوب: " + bad, true); return; }
-        ["facebook", "tiktok", "instagram"].forEach(function (k) {
+        ["facebook", "tiktok", "instagram", "waGroup"].forEach(function (k) {
           if (c[k] && c[k] !== "#" && !/^https?:\/\//i.test(c[k])) bad = bad || ("الرابط لازم يبدأ بـ https:// (" + k + ")");
         });
         if (s.announce_link && s.announce_link !== del && !/^(https?:\/\/|#|\/)/i.test(s.announce_link)) bad = bad || "رابط الإعلان لازم يبدأ بـ https://";

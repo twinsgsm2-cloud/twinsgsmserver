@@ -6,6 +6,8 @@ window.TWINS_DATA = {
   contact: {
     phoneDisplay: "+20 100 000 0000",           // ✏️ رقمك الظاهر
     whatsapp: "https://wa.me/20100000000?text=" + encodeURIComponent("السلام عليكم، عندي جهاز محتاج صيانة سوفت وير وعرايز أتعاون مع TWINS GSM"),
+    phone2: "+20 121 288 1889",                  // ✏️ الرقم الثاني
+    waGroup: "https://chat.whatsapp.com/GDwfpDIca6z06zbmeMRRRU?mode=gi_t",   // ✏️ لينك جروب واتساب
     email: "hello@twinsgsm.example",             // ✏️ إيميلك
     facebook: "#",                               // ✏️ رابط فيسبوك
     tiktok: "#",                                 // ✏️ رابط تيك توك

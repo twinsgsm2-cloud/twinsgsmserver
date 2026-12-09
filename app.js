@@ -310,16 +310,25 @@
     if (fw0) fw0.hidden = safeHref(wa) === "#" || (D.settings && D.settings.float_wa_on === false);
     if ($("#contactPhone")) $("#contactPhone").textContent = c.phoneDisplay || "—";
     if ($("#contactEmail")) $("#contactEmail").textContent = c.email || "—";
+    var p2 = $("#contactPhone2");
+    if (p2) {
+      var v2 = String(c.phone2 || "").trim();
+      p2.textContent = v2;
+      var ln = p2.closest(".contact-line");
+      if (ln) ln.hidden = !v2;
+    }
 
     var socials = [
-      { label: "واتساب", href: wa },
+      { label: "جروب واتساب", href: c.waGroup || wa },
       { label: "فيسبوك", href: c.facebook || "#" },
       { label: "تيك توك", href: c.tiktok || "#" },
       { label: "إنستغرام", href: c.instagram || "#" }
     ];
     var row = $("#socialRow");
     if (row) row.innerHTML = socials.map(function (s) {
-      return '<a href="' + esc(safeHref(s.href)) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + '</a>';
+      var h = safeHref(s.href);
+      if (!h || h === "#") return '<span class="is-off" aria-disabled="true">' + esc(s.label) + '</span>';
+      return '<a href="' + esc(h) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + '</a>';
     }).join("");
   }
 
@@ -523,8 +532,11 @@
   function renderReviews() {
     var grid = $("#reviewsGrid");
     if (!grid) return;
-    grid.innerHTML = (D.testimonials || []).map(function (r, i) {
-      return '<article class="review reveal" style="transition-delay:' + (i * 50) + 'ms">' +
+    var members = (window.TWINS_COMMENTS || []).map(function (r) {
+      return { name: r.name, text: r.text, rating: r.rating, role: "عضو" };
+    });
+    grid.innerHTML = (D.testimonials || []).concat(members).map(function (r, i) {
+      return '<article class="review reveal visible">' +
         '<div class="stars" aria-label="' + stars(r.rating) + ' نجوم">' + "★★★★★".slice(0, stars(r.rating)) + '<i>' + "★★★★★".slice(0, 5 - stars(r.rating)) + '</i></div>' +
         '<p>' + esc(r.text) + '</p>' +
         '<div class="review-author"><span>' + esc(String(r.name || "?").charAt(0)) + '</span>' +
@@ -532,6 +544,8 @@
         '</article>';
     }).join("");
   }
+
+  document.addEventListener("twins:comments", function () { renderReviews(); });
 
   /* ================= FAQ ================= */
 

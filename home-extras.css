@@ -1,0 +1,57 @@
+/* TWINS GSM — تنسيقات الآراء + نموذج التقييم + التواصل + الفوتر */
+
+/* ---- الآراء: كروت موحّدة الارتفاع ---- */
+.reviews-grid { align-items: stretch; }
+.reviews-grid:empty { display: none; }
+.reviews-grid .review { display: flex; flex-direction: column; }
+.reviews-grid .review p { flex: 1; }
+.review-cta { flex-wrap: wrap; }
+.review-cta .btn { white-space: nowrap; }
+
+/* ---- نموذج كتابة تقييم ---- */
+.review-form { margin-top: 16px; }
+.review-form[hidden] { display: none; }
+.rf-card {
+  max-width: 640px; margin-inline: auto; padding: 22px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius);
+}
+.rf-login { text-align: center; }
+.rf-login p { margin: 0 0 14px; color: var(--muted); }
+.rf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-weight: 800; }
+.rf-stars { display: flex; gap: 4px; direction: ltr; }
+.rf-star { background: none; border: 0; cursor: pointer; font-size: 28px; line-height: 1; color: var(--muted-2); padding: 2px; transition: transform .15s, color .15s; }
+.rf-star.on { color: #ffb21a; }
+.rf-star:hover { transform: scale(1.15); }
+.rf-card textarea {
+  width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical; padding: 12px 14px;
+  background: var(--bg-alt); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  font: inherit; font-size: 14px; line-height: 1.8;
+}
+.rf-card textarea:focus { outline: 2px solid rgba(var(--orange-rgb), .5); outline-offset: 1px; }
+.rf-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.rf-foot small { color: var(--muted-2); direction: ltr; }
+.rf-msg { margin: 10px 0 0; font-size: 13px; font-weight: 700; min-height: 1em; }
+.rf-msg.ok { color: var(--green); }
+.rf-msg.bad { color: #ff6b6b; }
+.rf-note { margin: 8px 0 0; color: var(--muted-2); font-size: 12px; }
+
+/* ---- التواصل ---- */
+.contact-line[hidden] { display: none; }
+.social-row { flex-wrap: wrap; }
+.social-row a, .social-row span { flex: 1 1 0; min-width: 78px; text-align: center; padding: 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; font-weight: 800; }
+.social-row span.is-off { color: var(--muted-2); opacity: .55; cursor: default; }
+
+/* ---- الفوتر ---- */
+.footer-inner.footer-stack { flex-direction: column; justify-content: center; text-align: center; gap: 16px; }
+.footer-stack .footer-brand { justify-content: center; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; }
+.footer-links a { color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; transition: color .2s; }
+.footer-links a:hover { color: var(--orange); }
+.footer-stack p { margin: 0; }
+.footer-stack .footer-copy { padding-top: 14px; border-top: 1px solid var(--line); width: min(100%, 520px); }
+.footer-stack .footer-note { margin-top: -6px; }
+
+@media (max-width: 640px) {
+  .rf-row { flex-direction: column; align-items: flex-start; }
+  .review-cta .btn { width: 100%; }
+}
