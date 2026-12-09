@@ -1,0 +1,131 @@
+/* TWINS GSM — موبايل تفاعلي في الهيرو */
+
+/* ---- تخطيط الهيرو: نص + موبايل (يتخطى قاعدة الإخفاء القديمة) ---- */
+section.hero .hero-grid > .hero-phone { display: grid !important; place-items: center; position: relative; min-height: 560px; }
+@media (min-width: 981px) {
+  section.hero .hero-grid { grid-template-columns: 1.05fr .95fr !important; gap: 36px; align-items: center; }
+  section.hero .hero-copy { max-width: none; margin-inline: 0; text-align: start; }
+  section.hero .hero-copy > div, section.hero .hero-actions { justify-content: flex-start; }
+  section.hero .hero-lead { margin-inline: 0; }
+  section.hero .hero h1 { font-size: clamp(36px, 4.4vw, 62px); }
+}
+@media (max-width: 980px) {
+  section.hero .hero-grid > .hero-phone { min-height: 520px; margin-top: 10px; }
+}
+
+/* ---- الجهاز ---- */
+.hero-phone { perspective: 1100px; }
+.twp-glow { position: absolute; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--orange-rgb), .35), transparent 68%); filter: blur(24px); animation: twpPulse 5s ease-in-out infinite; pointer-events: none; }
+@keyframes twpPulse { 0%,100% { transform: scale(.92); opacity: .8; } 50% { transform: scale(1.08); opacity: 1; } }
+.twp-tilt { position: relative; transition: transform .25s ease-out; transform-style: preserve-3d; will-change: transform; }
+.twp-device {
+  position: relative; width: 292px; aspect-ratio: 9 / 18.6; border-radius: 46px; padding: 9px;
+  background: linear-gradient(145deg, #3a3d46, #14161b 40%, #2a2d35);
+  box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.14), 0 0 70px rgba(var(--orange-rgb), .22), inset 0 0 0 2px rgba(0,0,0,.6);
+  animation: twpFloat 6s ease-in-out infinite;
+}
+@keyframes twpFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.twp-btn { position: absolute; width: 3px; border-radius: 2px; background: #2c2f37; }
+.twp-b1 { right: -3px; top: 120px; height: 56px; }
+.twp-b2 { left: -3px; top: 100px; height: 34px; }
+
+.twp-screen { position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: hidden; background: #07080b; isolation: isolate; color: #fff; font-family: inherit; }
+.twp-wall { position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(var(--orange-rgb), .28), transparent 62%),
+    radial-gradient(ellipse at 85% 95%, rgba(90, 80, 255, .18), transparent 55%),
+    linear-gradient(180deg, #0b0c10, #07080b); }
+.twp-wall::after { content: ""; position: absolute; inset: 0; background: url(logo-tile.png) 50% 34% / 112% auto no-repeat; mix-blend-mode: screen; opacity: .5;
+  -webkit-mask-image: radial-gradient(circle at 50% 36%, #000 20%, transparent 62%); mask-image: radial-gradient(circle at 50% 36%, #000 20%, transparent 62%); }
+.twp-island { position: absolute; top: 9px; left: 50%; translate: -50% 0; width: 82px; height: 24px; border-radius: 14px; background: #000; z-index: 5; }
+.twp-status { position: absolute; inset: 12px 22px auto; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; z-index: 4; direction: ltr; }
+.twp-sicons { display: flex; align-items: center; gap: 5px; }
+.twp-sicons i { font-style: normal; font-size: 9px; }
+.twp-sig { width: 14px; height: 9px; background: linear-gradient(90deg, #fff 0 20%, transparent 20% 28%, #fff 28% 48%, transparent 48% 56%, #fff 56% 76%, transparent 76% 84%, #fff 84%); clip-path: polygon(0 100%, 0 70%, 30% 70%, 30% 40%, 60% 40%, 60% 0, 100% 0, 100% 100%); }
+.twp-bat { width: 20px; height: 9px; border: 1.5px solid #fff; border-radius: 3px; position: relative; }
+.twp-bat::before { content: ""; position: absolute; inset: 1px; right: 4px; background: var(--green); border-radius: 1px; }
+
+/* ---- الرئيسية ---- */
+.twp-home { position: absolute; inset: 0; padding: 40px 14px 26px; display: flex; flex-direction: column; gap: 12px; transition: transform .35s, opacity .35s; }
+.twp-home.away { transform: scale(.92); opacity: 0; pointer-events: none; }
+.twp-clock { text-align: center; line-height: 1; margin-top: 4px; }
+.twp-clock b { display: block; font-size: 46px; font-weight: 900; letter-spacing: -1px; direction: ltr; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+.twp-clock small { display: block; margin-top: 6px; font-size: 11px; color: rgba(255,255,255,.75); font-weight: 700; }
+.twp-brand { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 16px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.twp-brand img { border-radius: 10px; box-shadow: 0 4px 14px rgba(var(--orange-rgb), .45); }
+.twp-brand div { display: flex; flex-direction: column; line-height: 1.25; flex: 1; min-width: 0; }
+.twp-brand strong { font-size: 12.5px; font-weight: 900; letter-spacing: .2px; direction: ltr; text-align: right; }
+.twp-brand em { font-style: normal; color: var(--orange); }
+.twp-brand small { font-size: 9.5px; color: rgba(255,255,255,.6); }
+.twp-live { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 800; color: var(--green); direction: ltr; }
+.twp-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(56,211,159,.7); animation: twpPing 1.8s infinite; }
+@keyframes twpPing { 70% { box-shadow: 0 0 0 7px rgba(56,211,159,0); } 100% { box-shadow: 0 0 0 0 rgba(56,211,159,0); } }
+
+.twp-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px 4px; margin-top: 4px; }
+.twp-app { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; font: inherit; }
+.twp-ico { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; font-size: 24px; background: linear-gradient(145deg, var(--c1), var(--c2)); box-shadow: 0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .18s; }
+.twp-ico.big { width: 72px; height: 72px; border-radius: 22px; font-size: 36px; }
+.twp-app:hover .twp-ico, .twp-app:focus-visible .twp-ico { transform: translateY(-3px) scale(1.07); }
+.twp-app:active .twp-ico { transform: scale(.92); }
+.twp-app:focus-visible, .twp-dk:focus-visible, .twp-cta:focus-visible, .twp-back:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 12px; }
+.twp-lbl { font-size: 9.5px; font-weight: 800; color: rgba(255,255,255,.92); text-align: center; line-height: 1.15; direction: ltr; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+
+.twp-widget { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 8px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); text-align: center; margin-top: auto; }
+.twp-widget[hidden] { display: none; }
+.twp-widget b { display: block; font-size: 15px; color: var(--orange-2); }
+.twp-widget small { display: block; font-size: 8.5px; color: rgba(255,255,255,.7); line-height: 1.3; margin-top: 2px; }
+
+.twp-dock { display: flex; justify-content: space-around; padding: 9px 8px; border-radius: 24px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.twp-dk { background: none; border: 0; padding: 0; cursor: pointer; }
+.twp-dk span { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 21px; background: linear-gradient(145deg, var(--c1), var(--c2)); transition: transform .18s; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+.twp-dk:hover span { transform: translateY(-3px) scale(1.08); }
+
+/* ---- شاشة الخدمة ---- */
+.twp-view { position: absolute; inset: 0; padding: 40px 0 0; background: rgba(7,8,11,.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; flex-direction: column; z-index: 3; }
+.twp-view[hidden] { display: none; }
+.twp-view.in { animation: twpIn .32s cubic-bezier(.2,.8,.2,1); }
+@keyframes twpIn { from { opacity: 0; transform: scale(.9) translateY(14px); } to { opacity: 1; transform: none; } }
+.twp-bar { display: flex; align-items: center; gap: 8px; padding: 6px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.twp-bar b { font-size: 14px; direction: ltr; }
+.twp-back { width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.twp-body { flex: 1; overflow-y: auto; padding: 18px 16px 34px; text-align: center; scrollbar-width: none; }
+.twp-body::-webkit-scrollbar { display: none; }
+.twp-hero h4 { margin: 12px 0 4px; font-size: 20px; font-weight: 900; direction: ltr; }
+.twp-ok { font-size: 11px; font-weight: 800; color: var(--green); }
+.twp-body p { margin: 14px 0; font-size: 12.5px; line-height: 1.9; color: rgba(255,255,255,.82); }
+.twp-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 18px; }
+.twp-tags i { font-style: normal; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: rgba(var(--orange-rgb), .16); color: var(--orange-2); border: 1px solid rgba(var(--orange-rgb), .3); direction: ltr; }
+.twp-cta { display: block; width: 100%; margin-top: 9px; padding: 12px; border-radius: 14px; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 900; color: #1a0d00; background: linear-gradient(135deg, var(--orange-2), var(--orange-dark)); box-shadow: 0 10px 24px rgba(var(--orange-rgb), .35); transition: transform .15s; }
+.twp-cta:hover { transform: translateY(-2px); }
+.twp-cta.ghost { background: rgba(255,255,255,.1); color: #fff; box-shadow: none; border: 1px solid rgba(255,255,255,.16); }
+
+.twp-homebar { position: absolute; bottom: 7px; left: 50%; translate: -50% 0; width: 96px; height: 18px; background: none; border: 0; cursor: pointer; z-index: 6; padding: 0; }
+.twp-homebar::after { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.7); }
+
+/* ---- إشعار ---- */
+.twp-toast { position: absolute; top: 40px; left: 10px; right: 10px; z-index: 7; display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 16px; background: rgba(28,30,37,.92); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 30px rgba(0,0,0,.5); transform: translateY(-140%); opacity: 0; transition: transform .45s cubic-bezier(.2,.9,.3,1.1), opacity .3s; pointer-events: none; }
+.twp-toast[hidden] { display: none; }
+.twp-toast.show { transform: none; opacity: 1; }
+.twp-toast span { font-size: 18px; }
+.twp-toast div { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }
+.twp-toast b { font-size: 11.5px; direction: ltr; text-align: right; }
+.twp-toast small { font-size: 10px; color: rgba(255,255,255,.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- كروت عائمة حوالين الجهاز ---- */
+.twp-float { position: absolute; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 10px 14px; border-radius: 16px; background: rgba(20,22,28,.78); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 14px 36px rgba(0,0,0,.4); color: #fff; }
+.twp-float[hidden] { display: none; }
+.twp-float span { font-size: 20px; }
+.twp-float div { display: flex; flex-direction: column; line-height: 1.3; }
+.twp-float b { font-size: 15px; color: var(--orange-2); }
+.twp-float small { font-size: 11px; color: rgba(255,255,255,.75); }
+.twp-f1 { top: 14%; right: calc(50% + 120px); animation: twpFloat 5s ease-in-out infinite; }
+.twp-f2 { bottom: 16%; left: calc(50% + 120px); animation: twpFloat 6.5s ease-in-out -2s infinite; }
+@media (max-width: 760px) { .twp-float { display: none !important; } }
+
+@media (max-width: 380px) { .twp-device { width: 268px; } }
+@media (prefers-reduced-motion: reduce) {
+  .twp-device, .twp-glow, .twp-float, .twp-live i { animation: none !important; }
+  .twp-tilt, .twp-home, .twp-toast { transition: none; }
+}
+
+.twp-hero { display: flex; flex-direction: column; align-items: center; }
