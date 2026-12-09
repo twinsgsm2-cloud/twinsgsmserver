@@ -261,6 +261,7 @@
     }).then(function () {
       renderAll();
       applySettings(D.settings);
+      try { document.dispatchEvent(new Event("twins:data")); } catch (e) {}
       return true;
     });
   }
