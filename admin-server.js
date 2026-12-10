@@ -559,22 +559,39 @@
 
   /* ---------------- إعدادات صفحة السيرفر ---------------- */
   A.views.serverSettings = function (root) {
-    A.db.doc("site/server").get().then(function (doc) {
-      var d = doc.exists ? (doc.data() || {}) : {};
+    Promise.all([A.db.doc("site/server").get(), A.db.doc("site/settings").get()]).then(function (rs) {
+      var doc = rs[0], d = doc.exists ? (doc.data() || {}) : {};
+      var W = rs[1].exists ? (rs[1].data() || {}) : {};   // site/settings: بتغذي كارت الحالة + موبايل الرئيسية
+      function opt(v, cur, label) { return '<option value="' + v + '"' + (cur === v ? " selected" : "") + ">" + label + "</option>"; }
+      var stCur = W.sv_status === "offline" || W.sv_status === "maintenance" ? W.sv_status : "online";
+      var cardCur = /^(glass|terminal|classic)$/.test(W.sv_card_style) ? W.sv_card_style : "glass";
+      var CARD = '<div class="form-field full"><h3 style="margin:18px 0 0;font-size:17px">🎛 كارت حالة السيرفر</h3></div>' +
+        '<div class="form-field"><label for="cd_status">حالة الشبكة / السيرفر</label><select id="cd_status">' +
+          opt("online", stCur, "🟢 أونلاين — شغال") + opt("maintenance", stCur, "🟠 صيانة / تحديث") + opt("offline", stCur, "🔴 أوفلاين — متوقف") + '</select></div>' +
+        '<div class="form-field"><label for="cd_style">شكل الكارت</label><select id="cd_style">' +
+          opt("glass", cardCur, "🪟 كارت زجاجي (لوجو + عدد الأدوات + الشبكة)") + opt("terminal", cardCur, "💻 تيرمنال (twins gsm server + الخدمات)") + opt("classic", cardCur, "📋 الشكل القديم") + '</select></div>' +
+        '<div class="form-field full"><label for="cd_note">رسالة وقت الصيانة أو التوقف (بتظهر للزوار)</label><input type="text" id="cd_note" value="' + esc(W.sv_status_note || "") + '" placeholder="السيرفر في تحديث وهيرجع خلال ساعة" /></div>' +
+        '<div class="form-field"><label for="cd_name">اسم السيرفر في الكارت</label><input type="text" id="cd_name" dir="ltr" value="' + esc(W.sv_panel_title || "") + '" placeholder="TWINS GSM SERVER" /></div>' +
+        '<div class="form-field"><label for="cd_ttitle">عنوان نافذة التيرمنال</label><input type="text" id="cd_ttitle" dir="ltr" value="' + esc(W.sv_term_title || "") + '" placeholder="twins-gsm-server — bash" /></div>' +
+        '<div class="form-field full"><label for="cd_cmd">الأمر المكتوب في التيرمنال</label><input type="text" id="cd_cmd" dir="ltr" value="' + esc(W.sv_term_cmd || "") + '" placeholder="twins gsm server --status" /></div>' +
+        '<div class="form-field full"><label for="cd_srv">الخدمات (كل سطر: الاسم | online أو offline أو maintenance)</label><textarea id="cd_srv" dir="ltr" placeholder="Samsung FRP | online&#10;Xiaomi / Redmi | online&#10;Huawei | maintenance&#10;iPhone iCloud | offline">' + esc(W.sv_servers || "") + '</textarea></div>' +
+        '<div class="form-field full"><label for="cd_lines">أسطر إضافية في آخر التيرمنال (كل سطر لوحده)</label><textarea id="cd_lines" dir="ltr" placeholder="support: whatsapp 24/7&#10;activation: instant">' + esc(W.sv_term_lines || "") + '</textarea></div>';
       var F = [["heroTitle", "عنوان الصفحة", "text", 0], ["heroSub", "الوصف تحت العنوان", "text", 1], ["rate", "سعر الدولار بالجنيه (0 = إخفاء زرار العملة)", "number", 0], ["toolsCount", "عدد الأدوات (بتكتبه بنفسك — بيظهر في كارت حالة السيرفر)", "number", 0], ["videoId", "معرّف فيديو يوتيوب (11 حرف، اختياري)", "text", 0], ["notice", "تنبيه أسفل الصفحة", "textarea", 1]];
       root.innerHTML = '<div class="panel-head"><div><h2>إعدادات صفحة السيرفر</h2><p>نصوص وإعدادات الصفحة العامة server.html.</p></div></div>' +
         '<form class="form-card" id="ssForm"><div class="form-grid">' + A._img.fieldHtml({ key: "heroImage", label: "صورة أعلى الصفحة (اختياري)", hint: "بتظهر فوق لوحة حالة السيرفر في أول الصفحة العامة." }) + F.map(function (f) {
           var v = d[f[0]] == null ? "" : d[f[0]];
           return '<div class="form-field' + (f[3] ? " full" : "") + '"><label for="ss_' + f[0] + '">' + esc(f[1]) + '</label>' +
             (f[2] === "textarea" ? '<textarea id="ss_' + f[0] + '">' + esc(v) + '</textarea>' : '<input type="' + f[2] + '" id="ss_' + f[0] + '" value="' + esc(v) + '" />') + '</div>';
-        }).join("") + '</div><div class="form-actions"><button class="btn btn-primary" type="submit">حفظ</button><a class="btn btn-ghost" href="server.html" target="_blank" rel="noopener noreferrer">عرض الصفحة</a></div></form>';
+        }).join("") + CARD + '</div><div class="form-actions"><button class="btn btn-primary" type="submit">حفظ</button><a class="btn btn-ghost" href="server.html" target="_blank" rel="noopener noreferrer">عرض الصفحة</a></div></form>';
       var ssForm = $("#ssForm");
       A._img.bind(ssForm, { key: "heroImage", opts: { maxW: 1200, maxH: 760, maxBytes: 200 * 1024 } }, d.heroImage || "");
       ssForm.onsubmit = function (e) {
         e.preventDefault();
         var out = { heroImage: (ssForm._img && ssForm._img.heroImage) || "" };
         F.forEach(function (f) { var v = $("#ss_" + f[0]).value.trim(); out[f[0]] = f[2] === "number" ? num(v) : v; });
-        A.db.doc("site/server").set(out, { merge: true }).then(function () { A.toast("تم حفظ الإعدادات"); }).catch(function (er) { A.toast(A.errMsg(er), true); });
+        var card = { sv_status: $("#cd_status").value, sv_card_style: $("#cd_style").value, sv_status_note: $("#cd_note").value.trim(), sv_panel_title: $("#cd_name").value.trim(),
+          sv_term_title: $("#cd_ttitle").value.trim(), sv_term_cmd: $("#cd_cmd").value.trim(), sv_servers: $("#cd_srv").value.trim(), sv_term_lines: $("#cd_lines").value.trim() };
+        Promise.all([A.db.doc("site/server").set(out, { merge: true }), A.db.doc("site/settings").set(card, { merge: true })]).then(function () { A.toast("تم حفظ الإعدادات"); }).catch(function (er) { A.toast(A.errMsg(er), true); });
       };
     }).catch(function (e) { fail(root, e); });
   };
