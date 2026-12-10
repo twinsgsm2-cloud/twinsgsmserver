@@ -65,8 +65,8 @@
         '<div class="twp-home" id="twpHome">' +
           '<div class="twp-clock"><b id="twpBig">09:41</b><small id="twpDate"></small></div>' +
           '<div class="twp-brand"><img src="logo-tile-64.png" alt="" width="34" height="34" />' +
-            '<div><strong>TWINS GSM <em>SERVER</em></strong><small>اضغط على أي خدمة</small></div>' +
-            '<span class="twp-live" title="السيرفر شغّال"><i></i>Online</span></div>' +
+            '<div><strong>TWINS GSM <em>SERVER</em></strong><small id="twpBrandSub">اضغط على أي خدمة</small></div>' +
+            '<span class="twp-live" title="السيرفر شغّال"><i></i><span id="twpStatus">Online</span></span></div>' +
           '<div class="twp-apps">' + apps + '</div>' +
           '<div class="twp-widget" id="twpWidget"></div>' +
           '<div class="twp-dock">' +
@@ -96,26 +96,63 @@
   }
   tick(); setInterval(tick, 20000);
 
-  /* ---------- ويدجت الإحصاء + كروت عائمة (من بيانات الموقع) ---------- */
+  /* ---------- ويدجت الأرقام + الكروت العائمة + شريط الثقة (من لوحة التحكم ← 📱 الموبايل والأرقام) ---------- */
+  function cfg() { return data().settings || {}; }
+  function txt(v, def) { return typeof v === "string" && v.trim() ? v.trim() : def; }
+  function on(k) { return cfg()[k] !== false; }
+  function list(v) { return String(v || "").split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+
   var lastSig = "";
   function fillStats() {
-    var st = data().stats || [];
-    var sig = JSON.stringify(st.slice(0, 3));
+    var S = cfg(), st = data().stats || [];
+    var sig = JSON.stringify([S, st.slice(0, 3)]);
     if (sig === lastSig) return;
     lastSig = sig;
+
+    var bs = $("twpBrandSub"); if (bs) bs.textContent = txt(S.phone_brand_sub, "اضغط على أي خدمة");
+    var ss = $("twpStatus"); if (ss) ss.textContent = txt(S.phone_status, "Online");
+
+    // ويدجت الأرقام: قيمة اللوحة ← وإلا شريط الإحصائيات
+    var cells = [1, 2, 3].map(function (n, i) {
+      var f = st[i] || {};
+      return { v: txt(S["phone_s" + n + "_value"], f.value || ""), l: txt(S["phone_s" + n + "_label"], f.label || "") };
+    }).filter(function (c) { return c.v; });
     var w = $("twpWidget");
     if (w) {
-      w.innerHTML = st.length
-        ? st.slice(0, 3).map(function (s) { return '<div><b>' + esc(s.value) + '</b><small>' + esc(s.label) + '</small></div>'; }).join("")
+      var show = on("phone_widget_on") && cells.length;
+      w.hidden = !show;
+      w.innerHTML = show
+        ? '<div class="twp-wh"><span><i></i>' + esc(txt(S.phone_widget_title, "إحصائيات السيرفر")) + '</span><em>LIVE</em></div>' +
+          '<div class="twp-wg" style="--n:' + cells.length + '">' + cells.map(function (c) {
+            return '<div><b>' + esc(c.v) + '</b><small>' + esc(c.l) + '</small></div>';
+          }).join("") + '</div>'
         : "";
-      w.hidden = !st.length;
     }
-    [["twpF1", st[0], "⚡"], ["twpF2", st[1], "🛡️"]].forEach(function (x) {
-      var el = $(x[0]); if (!el) return;
-      if (!x[1]) { el.hidden = true; return; }
+
+    [["1", st[0], "⚡"], ["2", st[1], "🛡️"]].forEach(function (x) {
+      var el = $("twpF" + x[0]); if (!el) return;
+      var p = "float" + x[0] + "_", f = x[1] || {};
+      var v = txt(S[p + "value"], f.value || ""), l = txt(S[p + "label"], f.label || "");
+      if (!on(p + "on") || !v) { el.hidden = true; return; }
       el.hidden = false;
-      el.innerHTML = '<span>' + x[2] + '</span><div><b>' + esc(x[1].value) + '</b><small>' + esc(x[1].label) + '</small></div>';
+      el.innerHTML = '<span class="twp-fi">' + esc(txt(S[p + "icon"], x[2])) + '</span><div><b>' + esc(v) + '</b><small>' + esc(l) + '</small></div>';
     });
+
+    // شريط الثقة في الهيرو
+    var tr = document.getElementById("heroTrust");
+    if (tr) {
+      tr.hidden = !on("trust_on");
+      var av = document.getElementById("trustAvatars");
+      var letters = list(S.trust_avatars); if (!letters.length) letters = ["A", "M", "T", "H"];
+      if (av) av.innerHTML = letters.slice(0, 4).map(function (l) { return '<span>' + esc(l.slice(0, 2)) + '</span>'; }).join("") + '<span class="more">+</span>';
+      var rt = document.getElementById("trustRating");
+      var r = S.trust_rating == null ? "4.9" : String(S.trust_rating).trim();
+      if (r === "0" || r === "-") r = "";
+      if (rt) { rt.hidden = !r; rt.innerHTML = '<i aria-hidden="true">★★★★★</i><b>' + esc(r) + '</b>'; }
+      var ch = document.getElementById("trustChips");
+      var chips = S.trust_chips == null ? ["دعم 24/7", "تفعيل فوري", "ضمان"] : list(S.trust_chips).filter(function (c) { return c !== "-"; });
+      if (ch) { ch.hidden = !chips.length; ch.innerHTML = chips.slice(0, 4).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join(""); }
+    }
   }
   fillStats();
 
@@ -142,7 +179,7 @@
   var toast = $("twpToast"), ti = 0, tt;
   function nextToast() {
     var w = (data().works || []).filter(function (x) { return x && x.model; });
-    if (!w.length || !home || view.hidden === false) { tt = setTimeout(nextToast, 6000); return; }
+    if (!w.length || !home || view.hidden === false || cfg().phone_toasts_on === false) { tt = setTimeout(nextToast, 6000); return; }
     var it = w[ti++ % Math.min(w.length, 6)];
     toast.innerHTML = '<span>✅</span><div><b>' + esc(it.model) + '</b><small>' + esc(it.desc || it.brand || "") + '</small></div>';
     toast.hidden = false; toast.classList.remove("show"); void toast.offsetWidth; toast.classList.add("show");

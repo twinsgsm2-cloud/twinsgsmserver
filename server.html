@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="styles.css?v=2026.12.06-r3" />
 <link rel="stylesheet" href="modern.css?v=2026.12.06-r3" />
 <link rel="stylesheet" href="server.css?v=2026.12.06-r3" />
+<link rel="stylesheet" href="server-plus.css?v=2026.12.10-r1" />
 <!-- TWINS-ICONS:start -->
 <link rel="icon" href="favicon.ico?v=2026.12.09" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2026.12.09" />
@@ -40,6 +41,7 @@
     <nav class="main-nav" id="mainNav" aria-label="القائمة الرئيسية">
       <a href="#plans">الباقات</a>
       <a href="#tools">الأدوات</a>
+      <a href="#why">المميزات</a>
       <a href="#results">عمليات المشتركين</a>
       <a href="#faq">الأسئلة</a>
       <a href="index.html">الموقع الرئيسي</a>
@@ -52,36 +54,56 @@
 
 <main id="main">
   <!-- Hero -->
-  <section class="sv-hero">
+  <section class="sv-hero svx-hero">
     <div class="sv-grid-bg" aria-hidden="true"></div>
-    <div class="container sv-hero-grid">
-      <div class="sv-hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> <span>السيرفر شغال الآن</span></div>
+    <div class="container svx-hero-grid">
+      <div class="svx-copy">
+        <div class="eyebrow"><span class="pulse"></span> <span id="svBadge">السيرفر شغال الآن</span></div>
         <h1 id="heroTitle">سيرفر TWINS GSM</h1>
         <p id="heroSub" class="sv-lead"></p>
         <div class="sv-cta">
-          <a class="btn btn-primary" href="#plans">شوف الباقات</a>
-          <a class="btn btn-ghost" href="#results">شوف عمليات المشتركين</a>
+          <a class="btn btn-primary" href="#plans" id="svCta1">شوف الباقات</a>
+          <a class="btn btn-ghost" href="#results" id="svCta2">شوف عمليات المشتركين</a>
         </div>
+        <ul class="svx-points" id="svPoints"><li>تفعيل خلال دقائق</li><li>دعم واتساب 24/7</li><li>تحديثات مستمرة</li></ul>
       </div>
-      <aside class="sv-panel" aria-label="حالة السيرفر">
-        <div class="sv-panel-head"><span class="sv-dot"></span><strong>SERVER STATUS</strong><em>ONLINE</em></div>
-        <dl class="sv-stats">
-          <div><dt>الأدوات</dt><dd id="stTools">0</dd></div>
-          <div><dt>عمليات موثقة</dt><dd id="stResults">0</dd></div>
-          <div><dt>الباقات</dt><dd id="stPlans">0</dd></div>
-          <div><dt>الدعم</dt><dd>24/7</dd></div>
-        </dl>
-        <p class="sv-panel-foot" id="stUpdated"></p>
-      </aside>
+
+      <div class="svx-stage" aria-label="حالة السيرفر">
+        <div class="svx-glow" aria-hidden="true"></div>
+        <div class="svx-device">
+          <div class="svx-screen">
+            <div class="svx-island" aria-hidden="true"></div>
+            <div class="svx-status" aria-hidden="true"><span id="svClock">09:41</span><span>5G ▮▮▮</span></div>
+            <div class="svx-head">
+              <img src="logo-tile-64.png" alt="" width="40" height="40" />
+              <div><strong id="svPhoneTitle">TWINS GSM SERVER</strong><small><i></i> ONLINE</small></div>
+            </div>
+            <dl class="svx-stats sv-stats">
+              <div><dt>الأدوات</dt><dd id="stTools">0</dd></div>
+              <div><dt>عمليات موثقة</dt><dd id="stResults">0</dd></div>
+              <div><dt>الباقات</dt><dd id="stPlans">0</dd></div>
+              <div><dt>الدعم</dt><dd id="svSupport">24/7</dd></div>
+            </dl>
+            <div class="svx-feed">
+              <div class="svx-feed-h"><span>آخر العمليات</span><em>LIVE</em></div>
+              <ul id="svFeed"></ul>
+            </div>
+            <a class="svx-go" href="#plans">اشترك الآن</a>
+            <span class="svx-bar" aria-hidden="true"></span>
+          </div>
+        </div>
+        <p class="sv-panel-foot svx-updated" id="stUpdated"></p>
+      </div>
     </div>
   </section>
+
+  <div class="marquee svx-ticker" aria-hidden="true"><div class="marquee-track" id="svTicker"></div></div>
 
   <!-- الباقات -->
   <section class="section" id="plans">
     <div class="container">
       <div class="sv-head">
-        <div><div class="eyebrow">01 / SUBSCRIPTION</div><h2>اختار باقتك</h2><p class="sv-muted">كل الباقات بتشمل نفس الأدوات والدعم، والفرق في المدة والتوفير.</p></div>
+        <div><div class="eyebrow">الاشتراك</div><h2>اختار باقتك</h2><p class="sv-muted">كل الباقات بتشمل نفس الأدوات والدعم، والفرق في المدة والتوفير.</p></div>
         <div class="sv-toggle" id="curToggle" role="group" aria-label="العملة" hidden>
           <button type="button" data-cur="USD" class="on">USD $</button>
           <button type="button" data-cur="EGP">EGP ج.م</button>
@@ -96,10 +118,26 @@
     </div>
   </section>
 
+  <!-- ليه تشترك -->
+  <section class="section section-alt" id="why">
+    <div class="container">
+      <div class="sv-head"><div><div class="eyebrow">ليه السيرفر</div><h2 id="svHlTitle">كل اللي محتاجه في مكان واحد</h2></div></div>
+      <div class="svx-hl" id="svHl"></div>
+    </div>
+  </section>
+
+  <!-- خطوات الاشتراك -->
+  <section class="section" id="how">
+    <div class="container">
+      <div class="sv-head"><div><div class="eyebrow">خطوات بسيطة</div><h2 id="svStepsTitle">تشترك إزاي؟</h2></div></div>
+      <ol class="svx-steps" id="svSteps"></ol>
+    </div>
+  </section>
+
   <!-- فيديو -->
   <section class="section section-alt" id="demo" hidden>
     <div class="container">
-      <div class="sv-head"><div><div class="eyebrow">02 / LIVE DEMO</div><h2>شاهد السيرفر شغال</h2></div></div>
+      <div class="sv-head"><div><div class="eyebrow">فيديو</div><h2>شاهد السيرفر شغال</h2></div></div>
       <div class="sv-video" id="videoBox"></div>
     </div>
   </section>
@@ -107,7 +145,7 @@
   <!-- الأدوات -->
   <section class="section" id="tools">
     <div class="container">
-      <div class="sv-head"><div><div class="eyebrow">03 / TOOLS</div><h2>أدوات السيرفر</h2><p class="sv-muted">اضغط تحميل وهيفتح لك في تاب جديد.</p></div></div>
+      <div class="sv-head"><div><div class="eyebrow">الأدوات</div><h2>أدوات السيرفر</h2><p class="sv-muted">اضغط تحميل وهيفتح لك في تاب جديد.</p></div></div>
       <div class="sv-tools" id="toolsGrid"></div>
     </div>
   </section>
@@ -115,7 +153,7 @@
   <!-- عمليات المشتركين -->
   <section class="section section-alt" id="results">
     <div class="container">
-      <div class="sv-head"><div><div class="eyebrow">04 / REAL RESULTS</div><h2>عمليات تمت من السيرفر</h2><p class="sv-muted">نتائج حقيقية من المشتركين. حرّك الشريط عشان تشوف قبل وبعد.</p></div></div>
+      <div class="sv-head"><div><div class="eyebrow">نتائج حقيقية</div><h2>عمليات تمت من السيرفر</h2><p class="sv-muted">نتائج حقيقية من المشتركين. حرّك الشريط عشان تشوف قبل وبعد.</p></div></div>
       <div class="sv-filters">
         <div class="sv-chips" id="resChips" role="group" aria-label="تصنيف العمليات"></div>
         <label class="sv-search"><span class="sr-only">بحث</span><input type="search" id="resSearch" placeholder="ابحث بالجهاز أو الأداة..." autocomplete="off" /></label>
@@ -129,7 +167,7 @@
   <!-- الأسئلة -->
   <section class="section" id="faq">
     <div class="container sv-narrow">
-      <div class="sv-head"><div><div class="eyebrow">05 / FAQ</div><h2>أسئلة شائعة</h2></div></div>
+      <div class="sv-head"><div><div class="eyebrow">أسئلة</div><h2>أسئلة شائعة</h2></div></div>
       <div class="sv-faq" id="faqList"></div>
       <p class="sv-notice" id="notice"></p>
     </div>
@@ -137,9 +175,12 @@
 
   <section class="section section-alt sv-final">
     <div class="container">
-      <h2>جاهز تبدأ؟</h2>
-      <p class="sv-muted">اشتراك فوري ودعم مباشر على واتساب.</p>
-      <a class="btn btn-primary" id="finalWa" href="#" target="_blank" rel="noopener noreferrer">كلمنا على واتساب</a>
+      <div class="svx-final">
+        <img src="logo-tile-64.png" alt="" width="56" height="56" />
+        <h2 id="svFinalTitle">جاهز تبدأ؟</h2>
+        <p class="sv-muted" id="svFinalText">اشتراك فوري ودعم مباشر على واتساب.</p>
+        <a class="btn btn-primary" id="finalWa" href="#" target="_blank" rel="noopener noreferrer">كلمنا على واتساب</a>
+      </div>
     </div>
   </section>
 </main>
@@ -172,5 +213,6 @@
 <script src="data.js?v=2026.12.06-r3"></script>
 <script src="server-data.js?v=2026.12.06-r3"></script>
 <script src="server.js?v=2026.12.07-r4"></script>
+<script src="server-plus.js?v=2026.12.10-r1"></script>
 </body>
 </html>

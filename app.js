@@ -366,23 +366,49 @@
       return;
     }
 
-    grid.innerHTML = plans.map(function (p, i) {
-      var price = Number(p.price) || 0;
-      var cur = p.currency === "EGP" ? "EGP" : "USD";
+    // عدد الباقات في الرئيسية من لوحة التحكم (🖥 السيرفر والباقات) — الافتراضي باقتين
+    var S = D.settings || {};
+    var cnt = S.home_plans_count === "all" ? plans.length : (parseInt(S.home_plans_count, 10) || 2);
+    var shown = plans.slice(0, cnt), rest = plans.slice(cnt);
+    function priceOf(p) {
+      var price = Number(p.price) || 0, cur = p.currency === "EGP" ? "EGP" : "USD";
+      return { n: price, cur: cur, txt: price > 0 ? (cur === "EGP" ? price + " ج.م" : "$" + price) : "" };
+    }
+    function txt(v, d) { return typeof v === "string" && v.trim() ? v.trim() : d; }
+
+    grid.classList.add("hp-wrap");
+    grid.setAttribute("data-n", String(shown.length + (rest.length ? 1 : 0)));
+    grid.innerHTML = shown.map(function (p, i) {
+      var pr = priceOf(p), months = Number(p.months) || 0;
       var perks = String(p.perks || "").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
       var hot = !!p.featured;
-      var msg = "عايز أشترك في سيرفر TWINS GSM - باقة " + (p.name || "") + (price > 0 ? " - " + price + (cur === "EGP" ? " ج.م" : "$") : "");
-      return '<article class="srv-plan reveal' + (hot ? ' hot' : '') + '" style="transition-delay:' + (i * 70) + 'ms">' +
-        (hot ? '<span class="srv-badge">' + esc(p.badge || "الأكثر طلباً") + '</span>' : (p.badge ? '<span class="srv-badge">' + esc(p.badge) + '</span>' : '')) +
-        '<h3>' + esc(p.name || "باقة") + '</h3>' +
-        (Number(p.months) > 0 && String(p.name || "").indexOf(String(p.months)) < 0 ? '<span class="srv-dur">' + esc(p.months) + ' شهر</span>' : '') +
-        (price > 0
-          ? '<div class="srv-price">' + (cur === "EGP" ? esc(price) + '<small>ج.م</small>' : '$' + esc(price) + '<small>USD</small>') + '</div>'
-          : '<div class="srv-price ask">اسأل عن السعر</div>') +
-        (perks.length ? '<ul class="srv-perks">' + perks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') +
-        '<a class="btn ' + (hot ? 'btn-primary' : 'btn-ghost') + '" href="' + esc(waLink(msg)) + '"' + (wa ? ' target="_blank" rel="noopener noreferrer"' : '') + '>اشترك الآن</a>' +
+      var msg = "عايز أشترك في سيرفر TWINS GSM - باقة " + (p.name || "") + (pr.txt ? " - " + pr.txt : "");
+      var perMonth = pr.n > 0 && months > 1 ? Math.round(pr.n / months * 10) / 10 : 0;
+      return '<article class="hp-plan reveal' + (hot ? " hot" : "") + '" style="transition-delay:' + (i * 70) + 'ms">' +
+        '<div class="hp-top">' +
+          '<div><h3>' + esc(p.name || "باقة") + '</h3>' +
+          (months > 0 && String(p.name || "").indexOf(String(months)) < 0 && !/شهر|سنة|سنه/.test(String(p.name || "")) ? '<span class="hp-dur">' + esc(months) + ' ' + (months === 1 ? "شهر" : months <= 10 ? "شهور" : "شهر") + '</span>' : '') + '</div>' +
+          ((hot || p.badge) ? '<span class="hp-badge">' + esc(p.badge || "الأكثر طلباً") + '</span>' : '') +
+        '</div>' +
+        (pr.n > 0
+          ? '<div class="hp-price"><b>' + (pr.cur === "EGP" ? esc(pr.n) : "$" + esc(pr.n)) + '</b><span>' + (pr.cur === "EGP" ? "ج.م" : "USD") + '</span></div>' +
+            (perMonth ? '<p class="hp-per">يعني ≈ ' + (pr.cur === "EGP" ? esc(perMonth) + " ج.م" : "$" + esc(perMonth)) + ' في الشهر</p>' : '<p class="hp-per">دفع مرة واحدة للمدة كلها</p>')
+          : '<div class="hp-price ask"><b>اسأل عن السعر</b></div><p class="hp-per">ابعتلنا على واتساب ونرد فوراً</p>') +
+        (perks.length ? '<ul class="hp-perks">' + perks.slice(0, 6).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') +
+        '<a class="btn ' + (hot ? "btn-primary" : "btn-ghost") + ' hp-cta" href="' + esc(waLink(msg)) + '"' + (wa ? ' target="_blank" rel="noopener noreferrer"' : '') + '>اشترك الآن</a>' +
         '</article>';
-    }).join("");
+    }).join("") + (rest.length
+      ? '<a class="hp-more reveal" href="server.html#plans" style="transition-delay:' + (shown.length * 70) + 'ms">' +
+          '<span class="hp-more-count">+' + rest.length + '</span>' +
+          '<h3>' + esc(txt(S.home_more_title, "باقات أكتر وتوفير أكبر")) + '</h3>' +
+          '<p>' + esc(txt(S.home_more_text, "قارن بين كل الباقات واختار المدة اللي تناسبك.")) + '</p>' +
+          '<ul class="hp-mini">' + rest.slice(0, 4).map(function (p) {
+            var pr = priceOf(p);
+            return '<li><span>' + esc(p.name || "باقة") + '</span><b>' + esc(pr.txt || "—") + '</b></li>';
+          }).join("") + '</ul>' +
+          '<span class="btn btn-primary hp-cta">' + esc(txt(S.home_more_btn, "كل الباقات والمقارنة")) + ' ←</span>' +
+        '</a>'
+      : '');
   }
 
   /* ================= Services ================= */
@@ -843,8 +869,10 @@
   }
 
   applyAuthGate();
+  var cachedSettings = readSettingsCache();
+  if (cachedSettings && typeof cachedSettings === "object") D.settings = cachedSettings;
   renderAll();
-  applySettings(readSettingsCache());
+  applySettings(cachedSettings);
   initUi();
   initFirebase();
 
