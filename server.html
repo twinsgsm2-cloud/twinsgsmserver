@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="styles.css?v=2026.12.06-r3" />
 <link rel="stylesheet" href="modern.css?v=2026.12.06-r3" />
 <link rel="stylesheet" href="server.css?v=2026.12.06-r3" />
-<link rel="stylesheet" href="server-plus.css?v=2026.12.10-r1" />
+<link rel="stylesheet" href="server-plus.css?v=2026.12.10-r2" />
 <!-- TWINS-ICONS:start -->
 <link rel="icon" href="favicon.ico?v=2026.12.09" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2026.12.09" />
@@ -58,7 +58,7 @@
     <div class="sv-grid-bg" aria-hidden="true"></div>
     <div class="container svx-hero-grid">
       <div class="svx-copy">
-        <div class="eyebrow"><span class="pulse"></span> <span id="svBadge">السيرفر شغال الآن</span></div>
+        <div class="eyebrow svx-badge" id="svBadgeWrap"><span class="pulse"></span> <span id="svBadge">السيرفر شغال الآن</span></div>
         <h1 id="heroTitle">سيرفر TWINS GSM</h1>
         <p id="heroSub" class="sv-lead"></p>
         <div class="sv-cta">
@@ -68,32 +68,33 @@
         <ul class="svx-points" id="svPoints"><li>تفعيل خلال دقائق</li><li>دعم واتساب 24/7</li><li>تحديثات مستمرة</li></ul>
       </div>
 
-      <div class="svx-stage" aria-label="حالة السيرفر">
-        <div class="svx-glow" aria-hidden="true"></div>
-        <div class="svx-device">
-          <div class="svx-screen">
-            <div class="svx-island" aria-hidden="true"></div>
-            <div class="svx-status" aria-hidden="true"><span id="svClock">09:41</span><span>5G ▮▮▮</span></div>
-            <div class="svx-head">
-              <img src="logo-tile-64.png" alt="" width="40" height="40" />
-              <div><strong id="svPhoneTitle">TWINS GSM SERVER</strong><small><i></i> ONLINE</small></div>
-            </div>
-            <dl class="svx-stats sv-stats">
-              <div><dt>الأدوات</dt><dd id="stTools">0</dd></div>
-              <div><dt>عمليات موثقة</dt><dd id="stResults">0</dd></div>
-              <div><dt>الباقات</dt><dd id="stPlans">0</dd></div>
-              <div><dt>الدعم</dt><dd id="svSupport">24/7</dd></div>
-            </dl>
-            <div class="svx-feed">
-              <div class="svx-feed-h"><span>آخر العمليات</span><em>LIVE</em></div>
-              <ul id="svFeed"></ul>
-            </div>
-            <a class="svx-go" href="#plans">اشترك الآن</a>
-            <span class="svx-bar" aria-hidden="true"></span>
-          </div>
+      <aside class="svp" id="svPanel" data-status="online" aria-label="حالة السيرفر">
+        <header class="svp-head">
+          <img src="logo-tile-64.png" alt="" width="44" height="44" />
+          <div class="svp-name"><strong id="svPanelTitle">TWINS GSM SERVER</strong><small id="svPanelSub">آخر تحديث للحالة: الآن</small></div>
+          <span class="svp-pill" id="svPill"><i></i><span id="svPillText">Online</span></span>
+        </header>
+
+        <p class="svp-note" id="svNote" hidden></p>
+
+        <div class="svp-servers" id="svServersWrap" hidden>
+          <div class="svp-count"><b id="svCount">0</b><span id="svCountText">سيرفرات</span><em id="svCountOn"></em></div>
+          <ul class="svp-list" id="svServers"></ul>
         </div>
-        <p class="sv-panel-foot svx-updated" id="stUpdated"></p>
-      </div>
+
+        <div class="svp-feats" id="svFeatsWrap">
+          <h3>مميزات السيرفر</h3>
+          <ul id="svFeats"></ul>
+        </div>
+
+        <dl class="svp-stats sv-stats">
+          <div><dt>الأدوات</dt><dd id="stTools">0</dd></div>
+          <div><dt>عمليات</dt><dd id="stResults">0</dd></div>
+          <div><dt>الباقات</dt><dd id="stPlans">0</dd></div>
+          <div><dt>الدعم</dt><dd id="svSupport">24/7</dd></div>
+        </dl>
+        <p class="sv-panel-foot svp-updated" id="stUpdated"></p>
+      </aside>
     </div>
   </section>
 
@@ -213,6 +214,6 @@
 <script src="data.js?v=2026.12.06-r3"></script>
 <script src="server-data.js?v=2026.12.06-r3"></script>
 <script src="server.js?v=2026.12.07-r4"></script>
-<script src="server-plus.js?v=2026.12.10-r1"></script>
+<script src="server-plus.js?v=2026.12.10-r2"></script>
 </body>
 </html>

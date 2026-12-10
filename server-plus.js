@@ -17,47 +17,54 @@
 
   try { S = JSON.parse(localStorage.getItem("twins_settings_v1") || "null") || {}; } catch (e) { S = {}; }
 
-  /* ---------- الساعة ---------- */
-  function tick() { var d = new Date(); setText("svClock", ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2)); }
-  tick(); setInterval(tick, 20000);
+  /* ---------- الحالة والسيرفرات والمميزات ---------- */
+  var ST = {
+    online: { pill: "Online", badge: "السيرفر شغال الآن", word: "شغال" },
+    maintenance: { pill: "صيانة", badge: "السيرفر في صيانة / تحديث", word: "صيانة" },
+    offline: { pill: "Offline", badge: "السيرفر متوقف مؤقتاً", word: "متوقف" }
+  };
+  function norm(v) { v = String(v || "").toLowerCase().trim(); return /off|متوقف|اوف|أوف/.test(v) ? "offline" : /main|صيان|تحديث|update/.test(v) ? "maintenance" : "online"; }
 
-  /* ---------- سجل العمليات الحية ---------- */
-  var works = (D.works || []).slice();
-  var feedTimer = null;
-  function feedItems() {
-    var custom = lines(S.sv_feed, []).map(function (l) { var p = l.split("|"); return { m: p[0].trim(), d: (p[1] || "Done").trim() }; });
-    if (custom.length) return custom;
-    return works.filter(function (w) { return w && w.model; }).slice(0, 10).map(function (w) { return { m: w.model, d: w.desc || w.brand || "Done" }; });
-  }
-  function paintFeed() {
-    var ul = $("svFeed"); if (!ul) return;
-    var items = feedItems();
-    if (!items.length) { ul.parentNode.hidden = true; return; }
-    ul.parentNode.hidden = false;
-    var i = 0;
-    function render() {
-      var show = [];
-      for (var k = 0; k < Math.min(4, items.length); k++) show.push(items[(i + k) % items.length]);
-      ul.innerHTML = show.map(function (x, n) {
-        return '<li class="' + (n === 0 ? "new" : "") + '"><span class="svx-ok">✓</span><div><b>' + esc(x.m) + '</b><small>' + esc(x.d) + '</small></div></li>';
+  function paintStatus() {
+    var g = ST[S.sv_status] ? S.sv_status : "online";
+    var panel = $("svPanel"); if (panel) panel.setAttribute("data-status", g);
+    var bw = $("svBadgeWrap"); if (bw) bw.setAttribute("data-status", g);
+    setText("svPillText", ST[g].pill);
+    setText("svBadge", txt(S.sv_badge, "") && g === "online" ? S.sv_badge.trim() : ST[g].badge);
+    var note = $("svNote");
+    if (note) { var n = txt(S.sv_status_note, ""); note.hidden = g === "online" || !n; note.textContent = n; }
+    setText("svPanelTitle", txt(S.sv_panel_title, "TWINS GSM SERVER"));
+    try { setText("svPanelSub", "آخر تحديث للحالة: " + new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })); } catch (e) {}
+
+    var rows = lines(S.sv_servers, []).map(function (l) {
+      var p = l.split("|"); return { n: p[0].trim(), s: g === "offline" ? "offline" : norm(p[1]) };
+    }).filter(function (r) { return r.n; });
+    var wrap = $("svServersWrap");
+    if (wrap) {
+      wrap.hidden = !rows.length;
+      var onN = rows.filter(function (r) { return r.s === "online"; }).length;
+      setText("svCount", String(rows.length));
+      setText("svCountText", rows.length === 1 ? "سيرفر" : rows.length <= 10 ? "سيرفرات" : "سيرفر");
+      var co = $("svCountOn"); if (co) co.textContent = onN + " شغال الآن";
+      var ul = $("svServers");
+      if (ul) ul.innerHTML = rows.map(function (r) {
+        return '<li data-s="' + r.s + '"><i></i><span>' + esc(r.n) + '</span><em>' + ST[r.s].word + '</em></li>';
       }).join("");
-      i = (i + 1) % items.length;
     }
-    render();
-    clearInterval(feedTimer);
-    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduce && items.length > 4) feedTimer = setInterval(render, 3200);
+
+    var feats = lines(S.sv_features, ["كل أدوات FRP وفك الحمايات", "فلاشات رسمية وتحديثات مستمرة", "إصلاح IMEI والشبكة", "دعم فني مباشر على واتساب"]);
+    var fw = $("svFeatsWrap"), fu = $("svFeats");
+    if (fu) fu.innerHTML = feats.slice(0, 8).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("");
+    if (fw) fw.hidden = !feats.length;
   }
 
   /* ---------- تطبيق الإعدادات ---------- */
   var titleWanted = "", subWanted = "";
   function apply() {
-    setText("svBadge", txt(S.sv_badge, ""));
     titleWanted = txt(S.sv_title, ""); subWanted = txt(S.sv_sub, "");
     enforceHero();
     setText("svCta1", txt(S.sv_cta1, ""));
     setText("svCta2", txt(S.sv_cta2, ""));
-    setText("svPhoneTitle", txt(S.sv_phone_title, ""));
     setText("svSupport", txt(S.sv_support, ""));
 
     var pts = $("svPoints");
@@ -100,7 +107,7 @@
     setText("svFinalTitle", txt(S.sv_final_title, ""));
     setText("svFinalText", txt(S.sv_final_text, ""));
     if (txt(S.sv_final_btn, "")) setText("finalWa", S.sv_final_btn.trim());
-    paintFeed();
+    paintStatus();
   }
 
   // server.js بيكتب العنوان من إعدادات السيرفر — لو اتكتب عنوان في اللوحة هنا، يفضل هو الظاهر
@@ -119,16 +126,10 @@
 
   /* ---------- تحميل الإعدادات من Firebase ---------- */
   function load(db) {
-    db.doc("site/settings").get().then(function (d) {
+    // onSnapshot: لو غيّرت الحالة من اللوحة، الصفحة المفتوحة بتتحدث لوحدها
+    db.doc("site/settings").onSnapshot(function (d) {
       if (d.exists) { S = d.data() || {}; try { localStorage.setItem("twins_settings_v1", JSON.stringify(S)); } catch (e) {} apply(); }
-    }).catch(function () {});
-    if (!txt(S.sv_feed, "")) {
-      db.collection("works").limit(20).get().then(function (snap) {
-        if (!snap.size) return;
-        works = snap.docs.map(function (x) { return x.data() || {}; }).filter(function (w) { return w.active !== false; });
-        paintFeed();
-      }).catch(function () {});
-    }
+    }, function () {});
   }
   var tries = 0;
   (function waitFb() {

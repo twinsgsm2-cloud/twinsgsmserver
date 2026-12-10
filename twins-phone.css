@@ -168,3 +168,9 @@ section.hero .hero-grid > .hero-phone { display: grid !important; place-items: c
 .tw-chips li { font-size: 11.5px; font-weight: 800; padding: 4px 10px 4px 12px; border-radius: 99px; background: rgba(var(--orange-rgb), .1); color: var(--orange-2); border: 1px solid rgba(var(--orange-rgb), .25); display: inline-flex; align-items: center; gap: 6px; }
 .tw-chips li::before { content: "✓"; font-size: 10px; }
 @media (max-width: 980px) { .tw-trust { margin-inline: auto; } }
+
+/* حالة السيرفر من اللوحة */
+.twp-live[data-status="maintenance"] { color: #ffb21a; }
+.twp-live[data-status="maintenance"] i { background: #ffb21a; animation: none; }
+.twp-live[data-status="offline"] { color: #ff6b6b; }
+.twp-live[data-status="offline"] i { background: #ff6b6b; animation: none; }

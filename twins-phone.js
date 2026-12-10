@@ -110,7 +110,12 @@
     lastSig = sig;
 
     var bs = $("twpBrandSub"); if (bs) bs.textContent = txt(S.phone_brand_sub, "اضغط على أي خدمة");
-    var ss = $("twpStatus"); if (ss) ss.textContent = txt(S.phone_status, "Online");
+    var gs = S.sv_status === "offline" || S.sv_status === "maintenance" ? S.sv_status : "online";
+    var ss = $("twpStatus");
+    if (ss) {
+      ss.textContent = gs === "offline" ? "Offline" : gs === "maintenance" ? "صيانة" : txt(S.phone_status, "Online");
+      if (ss.parentNode) ss.parentNode.setAttribute("data-status", gs);
+    }
 
     // ويدجت الأرقام: قيمة اللوحة ← وإلا شريط الإحصائيات
     var cells = [1, 2, 3].map(function (n, i) {
