@@ -113,6 +113,7 @@
     var cur = (rate > 0) ? S.cur : (plans.some(function (p) { return num(p.price) > 0 && p.currency === "EGP"; }) ? "EGP" : "USD");
     var monthly = plans.map(function (p) { var v = priceOf(p, cur); return v && num(p.months) > 0 ? v / num(p.months) : null; });
     var shortest = null;
+    plans.forEach(function (p, i) { if (monthly[i] && (shortest === null || num(p.months) < num(plans[shortest].months))) shortest = i; });
     plans.forEach(function (p, i) {
       var v = priceOf(p, cur);
       var hot = !!p.featured;
@@ -264,6 +265,10 @@
     chips.appendChild(chip("all", "الكل", S.results.length));
     cats.forEach(function (k) { chips.appendChild(chip(k, CAT[k], counts[k])); });
   }
+  function shareLink(r) {
+    var url = String(location.href).split("#")[0] + "#results";
+    return "https://wa.me/?text=" + encodeURIComponent("شوف العملية دي على سيرفر TWINS GSM: " + (r.device || "") + (r.service ? " - " + r.service : "") + "\n" + url);
+  }
   function renderResults() {
     var grid = clear($("#resGrid"));
     S.list = filtered();
@@ -276,10 +281,14 @@
       grid.appendChild(h("article", { class: "sv-res" }, [
         slider(r),
         h("div", { class: "sv-res-body" }, [
+          (!r._demo || r.duration) ? h("div", { class: "sv-res-top" }, [!r._demo ? h("span", { class: "sv-verified", text: "✓ موثّقة" }) : null, r.duration ? h("span", { class: "sv-dur-chip", text: "⏱ " + r.duration }) : null]) : null,
           h("h3", { text: r.device || "جهاز" }),
           h("div", { class: "op", text: r.service || "" }),
           h("div", { class: "sv-meta" }, [r.tool ? h("span", { text: "الأداة: " + r.tool }) : null, r.subscriber ? h("span", { text: "المشترك: " + r.subscriber }) : null, r.date ? h("span", { text: r.date }) : null]),
-          h("button", { class: "sv-open", type: "button", text: "عرض التفاصيل", onclick: function (e) { openModal(i, e.currentTarget); } })
+          h("div", { class: "sv-res-actions" }, [
+            h("button", { class: "sv-open", type: "button", text: "عرض التفاصيل", onclick: function (e) { openModal(i, e.currentTarget); } }),
+            h("a", { class: "sv-share", href: shareLink(r), target: "_blank", rel: "noopener noreferrer", "aria-label": "شارك العملية على واتساب", title: "شارك على واتساب", text: "↗ شارك" })
+          ])
         ])
       ]));
     });
@@ -296,7 +305,8 @@
       h("h3", { id: "mTitle", text: (r.device || "جهاز") + (r.service ? " - " + r.service : "") }),
       h("div", { class: "sv-meta" }, [r.tool ? h("span", { text: "الأداة: " + r.tool }) : null, r.subscriber ? h("span", { text: "المشترك: " + r.subscriber }) : null, r.date ? h("span", { text: r.date }) : null, r.category ? h("span", { text: CAT[r.category] || "" }) : null]),
       r.note ? h("p", { text: r.note }) : null,
-      h("a", { class: "btn btn-primary btn-sm", target: "_blank", rel: "noopener noreferrer", href: waLink("عايز أعمل نفس العملية دي: " + (r.device || "") + " - " + (r.service || "")), text: "عايز نفس الخدمة" })
+      h("a", { class: "btn btn-primary btn-sm", target: "_blank", rel: "noopener noreferrer", href: waLink("عايز أعمل نفس العملية دي: " + (r.device || "") + " - " + (r.service || "")), text: "عايز نفس الخدمة" }),
+      h("a", { class: "btn btn-ghost btn-sm", target: "_blank", rel: "noopener noreferrer", href: shareLink(r), text: "↗ شارك على واتساب" })
     ]));
     $("#mPrev").disabled = i <= 0; $("#mNext").disabled = i >= Math.min(S.list.length, S.shown) - 1;
     $("#svModal").hidden = false; document.body.classList.add("sv-lock");
@@ -356,6 +366,7 @@
     S.results = vis(data.results); S.faqs = vis(data.faqs);
     S.wa = waNumber(S.waUrl);
     renderAll();
+    try { window.TWINS_SV = S; document.dispatchEvent(new CustomEvent("twins:server-data")); } catch (e) {}
   }
 
   function load() {

@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="modern.css?v=2026.12.06-r3" />
 <link rel="stylesheet" href="server.css?v=2026.12.06-r3" />
 <link rel="stylesheet" href="server-plus.css?v=2026.12.10-r3" />
+<link rel="stylesheet" href="server-extra.css?v=2026.12.10-r5" />
 <!-- TWINS-ICONS:start -->
 <link rel="icon" href="favicon.ico?v=2026.12.09" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2026.12.09" />
@@ -65,6 +66,7 @@
           <a class="btn btn-primary" href="#plans" id="svCta1">شوف الباقات</a>
           <a class="btn btn-ghost" href="#results" id="svCta2">شوف عمليات المشتركين</a>
         </div>
+        <p class="svx-reply" id="svReply"><span aria-hidden="true">⏱</span> <span id="svReplyText">بنرد على واتساب خلال دقائق</span></p>
         <ul class="svx-points" id="svPoints"><li>تفعيل خلال دقائق</li><li>دعم واتساب 24/7</li><li>تحديثات مستمرة</li></ul>
       </div>
 
@@ -114,6 +116,12 @@
 
   <div class="marquee svx-ticker" aria-hidden="true"><div class="marquee-track" id="svTicker"></div></div>
 
+  <!-- آخر العمليات (بيتبني من عمليات المشتركين) -->
+  <section class="svx-live" id="svLive" aria-label="آخر العمليات" hidden>
+    <div class="svx-live-label"><i></i>آخر العمليات</div>
+    <div class="svx-live-view"><div class="svx-live-track" id="svLiveTrack"></div></div>
+  </section>
+
   <!-- الباقات -->
   <section class="section" id="plans">
     <div class="container">
@@ -130,6 +138,12 @@
         <summary>مقارنة تفصيلية بين الباقات</summary>
         <div class="sv-table-wrap"><table id="compareTable"></table></div>
       </details>
+      <ul class="svx-trust" id="svTrust">
+        <li><span aria-hidden="true">⚡</span><b>تفعيل فوري</b><small>حسابك بيشتغل بعد الدفع</small></li>
+        <li><span aria-hidden="true">💬</span><b>دعم واتساب 24/7</b><small>رد سريع وحل مع الاشتراك</small></li>
+        <li><span aria-hidden="true">🔄</span><b>تحديثات مستمرة</b><small>أدوات محدّثة باستمرار</small></li>
+        <li><span aria-hidden="true">✅</span><b>عمليات موثّقة</b><small>نتائج حقيقية قبل وبعد</small></li>
+      </ul>
     </div>
   </section>
 
@@ -138,6 +152,24 @@
     <div class="container">
       <div class="sv-head"><div><div class="eyebrow">ليه السيرفر</div><h2 id="svHlTitle">كل اللي محتاجه في مكان واحد</h2></div></div>
       <div class="svx-hl" id="svHl"></div>
+    </div>
+  </section>
+
+  <!-- مقارنة -->
+  <section class="section" id="vs">
+    <div class="container sv-narrow">
+      <div class="sv-head"><div><div class="eyebrow">مقارنة سريعة</div><h2>سيرفر TWINS مقابل الشغل اليدوي</h2></div></div>
+      <div class="svx-vs-wrap">
+        <table class="svx-vs">
+          <thead><tr><th scope="col"><span class="sr-only">البند</span></th><th scope="col">الشغل اليدوي</th><th scope="col" class="us">سيرفر TWINS GSM</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">الوقت</th><td>ساعات بحث وتجريب</td><td class="us">تفعيل خلال دقائق</td></tr>
+            <tr><th scope="row">الأدوات</th><td>ملفات متفرقة ومش دايماً محدّثة</td><td class="us">أدوات محدّثة في مكان واحد</td></tr>
+            <tr><th scope="row">الدعم</th><td>بتحل لوحدك</td><td class="us">دعم واتساب مباشر</td></tr>
+            <tr><th scope="row">التكلفة</th><td>اشتراكات وأدوات متعددة</td><td class="us">اشتراك واحد بسعر واضح</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -208,6 +240,11 @@
   </div>
 </footer>
 
+<div class="svx-bar" id="svBar" hidden>
+  <div class="svx-bar-price"><small>الباقات من</small><b id="svBarPrice">—</b></div>
+  <a class="btn btn-primary" id="svBarBtn" href="#plans">اشترك الآن</a>
+</div>
+
 <a class="float-wa" id="floatWa" href="#" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" hidden>
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.1 17.6L2 22l4.5-1.2A11 11 0 1 0 20.5 3.5Zm-8.5 17a9.1 9.1 0 0 1-4.6-1.3l-.3-.2-2.7.7.7-2.6-.2-.3A9.1 9.1 0 1 1 12 20.5Z"/></svg>
   <span>كلمنا واتساب</span>
@@ -229,5 +266,6 @@
 <script src="server-data.js?v=2026.12.06-r3"></script>
 <script src="server.js?v=2026.12.07-r4"></script>
 <script src="server-plus.js?v=2026.12.10-r3"></script>
+<script src="server-extra.js?v=2026.12.10-r5"></script>
 </body>
 </html>
