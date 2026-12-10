@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="styles.css?v=2026.12.06-r3" />
 <link rel="stylesheet" href="modern.css?v=2026.12.06-r3" />
 <link rel="stylesheet" href="server.css?v=2026.12.06-r3" />
-<link rel="stylesheet" href="server-plus.css?v=2026.12.10-r2" />
+<link rel="stylesheet" href="server-plus.css?v=2026.12.10-r3" />
 <!-- TWINS-ICONS:start -->
 <link rel="icon" href="favicon.ico?v=2026.12.09" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2026.12.09" />
@@ -68,7 +68,21 @@
         <ul class="svx-points" id="svPoints"><li>تفعيل خلال دقائق</li><li>دعم واتساب 24/7</li><li>تحديثات مستمرة</li></ul>
       </div>
 
-      <aside class="svp" id="svPanel" data-status="online" aria-label="حالة السيرفر">
+      <aside class="svp" id="svPanel" data-status="online" data-card="glass" aria-label="حالة السيرفر">
+        <!-- شكل الكارت الزجاجي (الافتراضي) -->
+        <div class="svg-hero" id="svGlass">
+          <span class="svg-logo"><img id="svGlassLogo" src="logo-tile-192.png" alt="" width="96" height="96" /></span>
+          <h3 class="svg-name" id="svGlassName">TWINS GSM SERVER</h3>
+          <div class="svg-net" id="svNet"><i></i><span id="svNetText">الشبكة أونلاين</span></div>
+          <div class="svg-tools"><b id="svGlassTools">0</b><span>أداة شغالة على السيرفر</span></div>
+        </div>
+
+        <!-- شكل التيرمنال -->
+        <div class="svt" id="svTerm" role="img" aria-label="حالة السيرفر">
+          <div class="svt-bar"><span class="svt-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="svt-title" id="svTermTitle">twins-gsm-server — bash</span></div>
+          <div class="svt-body" id="svTermBody" dir="ltr"></div>
+        </div>
+
         <header class="svp-head">
           <img src="logo-tile-64.png" alt="" width="44" height="44" />
           <div class="svp-name"><strong id="svPanelTitle">TWINS GSM SERVER</strong><small id="svPanelSub">آخر تحديث للحالة: الآن</small></div>
@@ -214,6 +228,6 @@
 <script src="data.js?v=2026.12.06-r3"></script>
 <script src="server-data.js?v=2026.12.06-r3"></script>
 <script src="server.js?v=2026.12.07-r4"></script>
-<script src="server-plus.js?v=2026.12.10-r2"></script>
+<script src="server-plus.js?v=2026.12.10-r3"></script>
 </body>
 </html>

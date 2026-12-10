@@ -19,9 +19,9 @@
 
   /* ---------- الحالة والسيرفرات والمميزات ---------- */
   var ST = {
-    online: { pill: "Online", badge: "السيرفر شغال الآن", word: "شغال" },
-    maintenance: { pill: "صيانة", badge: "السيرفر في صيانة / تحديث", word: "صيانة" },
-    offline: { pill: "Offline", badge: "السيرفر متوقف مؤقتاً", word: "متوقف" }
+    online: { pill: "Online", badge: "السيرفر شغال الآن", word: "شغال", net: "الشبكة أونلاين", tag: "ONLINE", ok: "OK" },
+    maintenance: { pill: "صيانة", badge: "السيرفر في صيانة / تحديث", word: "صيانة", net: "الشبكة في صيانة", tag: "MAINTENANCE", ok: "MAINT" },
+    offline: { pill: "Offline", badge: "السيرفر متوقف مؤقتاً", word: "متوقف", net: "الشبكة أوفلاين", tag: "OFFLINE", ok: "OFF" }
   };
   function norm(v) { v = String(v || "").toLowerCase().trim(); return /off|متوقف|اوف|أوف/.test(v) ? "offline" : /main|صيان|تحديث|update/.test(v) ? "maintenance" : "online"; }
 
@@ -56,7 +56,47 @@
     var fw = $("svFeatsWrap"), fu = $("svFeats");
     if (fu) fu.innerHTML = feats.slice(0, 8).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("");
     if (fw) fw.hidden = !feats.length;
+    paintCard(g);
   }
+
+  /* ---------- شكل الكارت: زجاجي / تيرمنال / قديم ---------- */
+  function safeLogo(u) { u = typeof u === "string" ? u.trim() : ""; return /^(data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,|https:\/\/)/i.test(u) ? u : ""; }
+  function cnt(id) { var el = $(id); return el ? (el.textContent || "0").trim() : "0"; }
+  function paintCard(g) {
+    var panel = $("svPanel"); if (!panel) return;
+    g = g || (ST[S.sv_status] ? S.sv_status : "online");
+    var style = /^(glass|terminal|classic)$/.test(S.sv_card_style) ? S.sv_card_style : "glass";
+    panel.setAttribute("data-card", style);
+    var name = txt(S.sv_panel_title, "TWINS GSM SERVER");
+
+    // زجاجي
+    setText("svGlassName", name);
+    setText("svNetText", ST[g].net);
+    setText("svGlassTools", cnt("stTools"));
+    var gl = $("svGlassLogo"); if (gl) { var lg = safeLogo(S.logo); gl.src = lg || "logo-tile-192.png"; }
+    var net = $("svNet"); if (net) net.setAttribute("data-status", g);
+
+    // تيرمنال
+    var body = $("svTermBody"); if (!body) return;
+    setText("svTermTitle", txt(S.sv_term_title, "twins-gsm-server — bash"));
+    var cmd = txt(S.sv_term_cmd, "twins gsm server --status");
+    var rows = lines(S.sv_servers, []).map(function (l) { var p = l.split("|"); return { n: p[0].trim(), s: g === "offline" ? "offline" : norm(p[1]) }; }).filter(function (r) { return r.n; });
+    if (!rows.length) rows = list(S.sv_chips, ["FRP Bypass", "IMEI Repair", "Flash ROM", "Unlock", "iCloud", "Bootloop", "Network Fix", "Data Recovery"]).map(function (n) { return { n: n, s: g }; });
+    var out = ['<p class="t-cmd"><b>$</b> ' + esc(cmd) + '</p>',
+      '<p class="t-kv"><span>' + esc(name) + '</span></p>',
+      '<p class="t-kv"><span>network</span><em>:</em><strong class="t-' + g + '">' + ST[g].tag + '</strong></p>',
+      '<p class="t-kv"><span>tools</span><em>:</em><strong>' + esc(cnt("stTools")) + '</strong></p>',
+      '<p class="t-kv"><span>services</span><em>:</em><strong>' + rows.length + '</strong></p>'];
+    rows.slice(0, 14).forEach(function (r) { out.push('<p class="t-row t-' + r.s + '"><b>[ ' + ST[r.s].ok + ' ]</b> ' + esc(r.n) + '</p>'); });
+    lines(S.sv_term_lines, []).slice(0, 6).forEach(function (l) { out.push('<p class="t-kv"><span>' + esc(l) + '</span></p>'); });
+    out.push('<p class="t-cmd"><b>$</b> <span class="t-cur"></span></p>');
+    body.innerHTML = out.join("");
+    Array.prototype.forEach.call(body.children, function (p, i) { p.style.setProperty("--d", (i * 0.12) + "s"); });
+  }
+  // أرقام الأدوات بتتحدث من server.js بعد تحميل البيانات — نلحقها في الكارت
+  ["stTools", "stResults", "stPlans"].forEach(function (id) {
+    var el = $(id); if (el && window.MutationObserver) new MutationObserver(function () { paintCard(); }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
 
   /* ---------- تطبيق الإعدادات ---------- */
   var titleWanted = "", subWanted = "";

@@ -111,3 +111,67 @@
   .svx-copy .sv-cta, .svx-points { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .svp-pill i { animation: none !important; } }
+
+/* ============================================================
+   أشكال كارت الحالة: زجاجي (افتراضي) / تيرمنال / قديم
+   بتتغير من لوحة التحكم ← 🖥 السيرفر والباقات ← «شكل الكارت»
+   ============================================================ */
+.svp .svg-hero, .svp .svt { display: none; }
+.svp[data-card="classic"] .svg-hero, .svp[data-card="classic"] .svt { display: none; }
+
+/* ---------- زجاجي ---------- */
+.svp[data-card="glass"] {
+  background: linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 55%, rgba(var(--orange-rgb, 255,122,26), .08));
+  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 30px 70px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 40px rgba(255,255,255,.03);
+  overflow: hidden; text-align: center;
+}
+.svp[data-card="glass"]::after { content: ""; position: absolute; width: 260px; height: 260px; top: -90px; inset-inline-end: -80px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--orange-rgb, 255,122,26), .35), transparent 65%); filter: blur(8px); pointer-events: none; }
+.svp[data-card="glass"] > * { position: relative; z-index: 1; }
+.svp[data-card="glass"] .svg-hero { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 6px; }
+.svp[data-card="glass"] .svp-head, .svp[data-card="glass"] .svp-feats, .svp[data-card="glass"] .svp-servers { display: none; }
+.svg-logo { position: relative; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 30px; background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 18px 40px rgba(0,0,0,.4), 0 0 46px rgba(var(--orange-rgb, 255,122,26), .35), inset 0 1px 0 rgba(255,255,255,.3); }
+.svg-logo img { width: 84px; height: 84px; object-fit: contain; border-radius: 20px; }
+.svg-name { margin: 4px 0 0; font-size: 22px; font-weight: 900; letter-spacing: .5px; direction: ltr; }
+.svg-net { --st: var(--green, #38d39f); --st-rgb: 56, 211, 159; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 99px; font-size: 14px; font-weight: 900; color: var(--st); background: rgba(var(--st-rgb), .12); border: 1px solid rgba(var(--st-rgb), .4); }
+.svg-net[data-status="maintenance"] { --st: #ffb21a; --st-rgb: 255, 178, 26; }
+.svg-net[data-status="offline"] { --st: #ff5d5d; --st-rgb: 255, 93, 93; }
+.svg-net i { width: 9px; height: 9px; border-radius: 50%; background: var(--st); }
+.svg-net[data-status="online"] i { animation: svpPing 1.8s infinite; }
+.svg-tools { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin-top: 2px; }
+.svg-tools b { font-size: 46px; line-height: 1; font-weight: 900; color: var(--orange-2, #ff9d45); direction: ltr; }
+.svg-tools span { font-size: 14px; font-weight: 700; color: var(--muted); }
+.svp[data-card="glass"] .svp-stats { border-top-color: rgba(255,255,255,.14); }
+
+/* ---------- تيرمنال ---------- */
+.svp[data-card="terminal"] { padding: 0; gap: 0; overflow: hidden; background: #0a0c10; border-color: rgba(255,255,255,.14); }
+.svp[data-card="terminal"]::before { display: none; }
+.svp[data-card="terminal"] .svp-head, .svp[data-card="terminal"] .svp-feats, .svp[data-card="terminal"] .svp-servers,
+.svp[data-card="terminal"] .svp-stats, .svp[data-card="terminal"] .svp-updated { display: none; }
+.svp[data-card="terminal"] .svp-note { margin: 14px; }
+.svp[data-card="terminal"] .svt { display: block; }
+.svt-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #14171d; border-bottom: 1px solid rgba(255,255,255,.08); direction: ltr; }
+.svt-dots { display: flex; gap: 7px; }
+.svt-dots i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.svt-dots i:nth-child(2) { background: #febc2e; }
+.svt-dots i:nth-child(3) { background: #28c840; }
+.svt-title { flex: 1; text-align: center; font: 600 12.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #8b93a1; margin-inline-end: 52px; }
+.svt-body { padding: 18px 20px 22px; min-height: 300px; font: 500 14px/1.9 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d6dbe4; text-align: left; }
+.svt-body p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; animation: svtIn .35s forwards; animation-delay: var(--d, 0s); }
+.svt-body .t-cmd b, .svt-body .t-row b { color: var(--orange-2, #ff9d45); font-weight: 800; }
+.svt-body .t-kv span { color: #8b93a1; }
+.svt-body .t-kv em { font-style: normal; color: #5b6472; margin: 0 8px; }
+.svt-body .t-kv strong { color: #fff; font-weight: 800; }
+.svt-body .t-kv strong.t-online { color: #38d39f; }
+.svt-body .t-kv strong.t-maintenance { color: #ffb21a; }
+.svt-body .t-kv strong.t-offline { color: #ff5d5d; }
+.svt-body .t-row { padding-inline-start: 14px; }
+.svt-body .t-row.t-online b { color: #38d39f; }
+.svt-body .t-row.t-maintenance b { color: #ffb21a; }
+.svt-body .t-row.t-offline b { color: #ff5d5d; }
+.t-cur { display: inline-block; width: 9px; height: 17px; vertical-align: -3px; background: var(--orange-2, #ff9d45); animation: svtBlink 1s steps(1) infinite; }
+@keyframes svtIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes svtBlink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .svt-body p { animation: none; opacity: 1; } .t-cur, .svg-net i { animation: none !important; } }
+@media (max-width: 480px) { .svt-body { font-size: 12.5px; padding: 14px; } .svg-tools b { font-size: 38px; } }
