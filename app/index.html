@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TWINS GSM SERVER — حسابي</title>
+<meta name="theme-color" content="#0a0a0d">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-view="boot">
+
+<!-- ============ BOOT ============ -->
+<div class="view view-boot">
+  <div class="boot">
+    <img src="../icons/icon-192.png" alt="TWINS GSM SERVER">
+    <div class="boot-name">TWINS GSM SERVER</div>
+    <div class="spinner"></div>
+  </div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div class="view view-login">
+  <div class="wrap">
+    <div class="login-hero">
+      <img src="../icons/icon-192.png" alt="TWINS GSM SERVER">
+      <h1>حسابي</h1>
+      <p>ادخل بإيميلك والباسورد عشان تشوف عضويتك وأدواتك.</p>
+    </div>
+
+    <div class="card">
+      <div class="alert" id="loginAlert"></div>
+      <div class="alert ok" id="loginOk"></div>
+
+      <button type="button" class="btn btn-google" id="googleBtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.6 9.5 24 9.5Z"/>
+          <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.3Z"/>
+          <path fill="#FBBC05" d="M10.4 28.7a14.5 14.5 0 0 1 0-9.4l-7.8-6.1a24 24 0 0 0 0 21.6l7.8-6.1Z"/>
+          <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.4 0-11.7-3.8-13.6-9.9l-7.8 6.1C6.5 42.6 14.6 48 24 48Z"/>
+        </svg>
+        الدخول بجوجل
+      </button>
+
+      <div class="or"><span>أو بالإيميل</span></div>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="email">الإيميل</label>
+          <input id="email" name="email" type="email" dir="ltr" autocapitalize="none" inputmode="email" enterkeyhint="next" autocomplete="username" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="pass">الباسورد</label>
+          <div class="pass-wrap">
+            <input id="pass" name="password" type="password" autocomplete="current-password" placeholder="••••••••" enterkeyhint="go" required>
+            <button type="button" class="pass-toggle" id="passToggle">إظهار</button>
+          </div>
+        </div>
+        <div class="link-row">
+          <a href="#" id="resetLink">نسيت كلمة السر؟</a>
+        </div>
+        <button class="btn btn-primary" type="submit" id="loginBtn">دخول</button>
+      </form>
+      <div class="login-note">
+        مش عندك حساب؟ <a data-contact="wa" href="https://wa.me/201212881889">كلّمنا على واتساب</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="view view-dash">
+  <div class="wrap">
+    <div class="topbar">
+      <img src="../icons/icon-192.png" alt="">
+      <div class="who"><b id="dashName">—</b><small>TWINS GSM SERVER</small></div>
+      <button class="bell" id="bellBtn" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="badge" id="bellCount" hidden>0</span>
+      </button>
+      <button class="out" id="logoutBtn">خروج</button>
+    </div>
+
+    <div class="banner" id="blockedBanner" hidden>
+      <b>حسابك محظور</b>
+      <span>كلّمنا على واتساب عشان نرجّعه.</span>
+    </div>
+
+    <div class="sub">
+      <div class="row">
+        <div class="ring">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r="42" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="8"/>
+            <circle id="ringArc" cx="48" cy="48" r="42" fill="none" stroke="url(#g)" stroke-width="8"
+                    stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff4d00"/>
+            </linearGradient></defs>
+          </svg>
+          <div class="num"><b id="daysNum">—</b><span>يوم باقي</span></div>
+        </div>
+        <div class="meta">
+          <div class="plan" id="planName">—</div>
+          <h2 id="subTitle">العضوية</h2>
+          <div class="date" id="subDates">—</div>
+          <div class="chip ok" id="subChip"><i></i><span>نشطة</span></div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-wa" id="renewBtn" data-contact="wa" href="https://wa.me/201212881889">جدّد العضوية</a>
+        <a class="btn btn-ghost" data-contact="wa" href="https://wa.me/201212881889">دعم</a>
+      </div>
+    </div>
+
+    <div class="expired" id="expiredPanel" hidden>
+      <div class="ex-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5l3.5 2"/></svg>
+      </div>
+      <h3 id="expTitle">العضوية انتهت</h3>
+      <p id="expText">جدّد عشان أدواتك ترجع تشتغل على طول.</p>
+      <a class="btn btn-wa" data-contact="wa" href="https://wa.me/201212881889">جدّد على واتساب</a>
+    </div>
+
+    <div class="sec-head"><h3>أدواتك</h3><small id="toolsCount">—</small></div>
+    <div class="tools" id="toolsGrid"></div>
+    <div class="tools-foot" id="toolsFoot">عايز أداة زيادة؟ كلّمنا على واتساب.</div>
+
+    <div class="sec-head"><h3>بياناتك</h3></div>
+    <div class="rows">
+      <div class="info">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span>
+        <div><b>الإيميل</b><small>بيانات الدخول</small></div>
+        <div class="val" id="infoPhone">—</div>
+      </div>
+      <div class="info">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5.5v6c0 5 3.4 9.3 8 10.5 4.6-1.2 8-5.5 8-10.5v-6L12 2Z"/></svg></span>
+        <div><b>نوع العضوية</b><small>حالتك الحالية</small></div>
+        <div class="val" id="infoSince">—</div>
+      </div>
+    </div>
+
+    <div class="sec-head"><h3>محتاج مساعدة؟</h3></div>
+    <a class="btn btn-wa" data-contact="wa" href="https://wa.me/201212881889">كلّمنا على واتساب</a>
+  </div>
+</div>
+
+<!-- ============ ADMIN ============ -->
+<div class="view view-admin">
+  <div class="wrap">
+    <div class="topbar">
+      <img src="../icons/icon-192.png" alt="">
+      <div class="who"><b>لوحة الإدارة</b><small>TWINS GSM SERVER</small></div>
+      <button class="out" id="verifyBtn" hidden style="color:#ffb347;border-color:rgba(255,179,71,.4)">تأكيد الإيميل</button>
+      <button class="out" id="logoutBtn2">خروج</button>
+    </div>
+
+    <div class="tabs2">
+      <button class="on" data-av="clients" id="tabClients">العملاء</button>
+      <button data-av="content" id="tabContent">المحتوى</button>
+    </div>
+
+    <div id="clientsPane">
+    <div class="stat-grid">
+      <div class="stat"><b id="stTotal">—</b><small>عميل</small></div>
+      <div class="stat"><b id="stActive">—</b><small>نشط</small></div>
+      <div class="stat"><b id="stSoon">—</b><small>محتاج متابعة</small></div>
+    </div>
+
+    <button class="btn btn-ghost" id="broadcastBtn" style="margin-bottom:4px">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 8a4 4 0 0 1 0 8"/></svg>
+      إشعار لكل العملاء
+    </button>
+
+    <div class="sec-head"><h3>العملاء</h3><small id="adminCount">—</small></div>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="adminSearch" type="search" inputmode="search" placeholder="ابحث بالاسم أو الإيميل أو الموبايل" autocomplete="off">
+    </div>
+
+    <div id="adminList"></div>
+    </div>
+
+    <div id="contentPane" hidden>
+      <div class="sec-head"><h3>تعديل المحتوى</h3><small>بيتحفظ على الموقع على طول</small></div>
+      <div class="err-note" id="contentErr"></div>
+      <div id="contentList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal" id="modal">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="../vendor/firebase-app-compat.js"></script>
+<script src="../vendor/firebase-auth-compat.js"></script>
+<script src="../vendor/firebase-firestore-compat.js"></script>
+<script src="../vendor/firebase-messaging-compat.js"></script>
+<script src="../config.js"></script>
+<script src="../contact.js"></script>
+<script src="firebase-config.js"></script>
+<script src="push-config.js"></script>
+<script src="build.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
