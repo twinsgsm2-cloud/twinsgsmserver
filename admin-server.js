@@ -236,7 +236,7 @@
       return Promise.all([loadClients(), A.col("serverPlans").get()]).then(function (r) {
         docs = r[0];
         plans = r[1].docs.map(function (d) { var x = d.data() || {}; x._id = d.id; return x; }).sort(function (a, b) { return num(a.order) - num(b.order); });
-        draw(); A.refreshServerBadge();
+        draw(); A.refreshServerBadge(); syncPro(docs);
       }).catch(function (e) { $("#scList").innerHTML = '<div class="empty-state">' + esc(A.errMsg(e)) + '</div>'; });
     }
 
@@ -304,6 +304,36 @@
         });
       });
     }
+    /* PRO المربوط باشتراك السيرفر بيمشي على تاريخ انتهاء الاشتراك بالظبط:
+       لو الاشتراك خلص → PRO يخلص معاه. (شيل علامة 👑 من المشترك لو عايز تفصلهم) */
+    var syncing = false;
+    function syncPro(list) {
+      if (syncing) return; syncing = true;
+      var want = {};
+      list.forEach(function (c) {
+        var em = String(c.email || "").trim().toLowerCase();
+        if (!em || c.grantPro === false || !parse(c.endAt)) return;
+        if (!want[em] || c.endAt > want[em].end) want[em] = { end: c.endAt, name: c.name };
+      });
+      var ems = Object.keys(want); if (!ems.length) { syncing = false; return; }
+      Promise.all([A.col("users").get(), A.col("memberships").get()]).then(function (r) {
+        var byEm = {}, mem = {};
+        r[1].docs.forEach(function (d) { mem[d.id] = d.data(); var e = String(d.data().email || "").toLowerCase(); if (e) (byEm[e] = byEm[e] || {})[d.id] = 1; });
+        r[0].docs.forEach(function (d) { var e = String(d.data().email || "").toLowerCase(); if (e && mem[d.id]) (byEm[e] = byEm[e] || {})[d.id] = 1; });
+        var b = A.db.batch(), n = 0;
+        ems.forEach(function (em) {
+          var target = new Date(want[em].end + "T23:59:59").getTime();
+          Object.keys(byEm[em] || {}).forEach(function (id) {
+            var m = mem[id], cur = m.expiresAt && m.expiresAt.toMillis ? m.expiresAt.toMillis() : 0;
+            if (m.level === "pro" && Math.abs(cur - target) > 60000) {
+              b.set(A.col("memberships").doc(id), { expiresAt: firebase.firestore.Timestamp.fromMillis(target), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); n++;
+            }
+          });
+        });
+        if (!n) return;
+        return b.commit().then(function () { A.log("membership", "sync", n + " عضوية اتظبطت على تاريخ اشتراك السيرفر"); A.toast("تم ضبط " + n + " عضوية PRO على تاريخ انتهاء اشتراك السيرفر"); });
+      }).catch(function (e) { console.error("[syncPro]", e); }).then(function () { syncing = false; });
+    }
     function proMsg(r) {
       return r.ok ? " + تم تفعيل PRO في الموقع" : (r.why === "nouser" ? " — بس مفيش حساب بالإيميل ده في الموقع (لازم يسجّل ويأكد إيميله، وبعدها اضغط ✎ تعديل ← حفظ)" : "");
     }
@@ -363,7 +393,7 @@
           data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
           task = A.col("serverClients").add(data);
         }
-        task.then(function () { return data.grantPro && data.email ? grantPro(data.email, endV, name, !!edit) : { ok: false, why: "off" }; })
+        task.then(function () { return data.grantPro && data.email ? grantPro(data.email, endV, name, true) : { ok: false, why: "off" }; })
           .then(function (r) { A.modal.close(); A.toast((edit ? "تم حفظ التعديلات" : "تمت إضافة المشترك") + proMsg(r), r.why === "nouser"); return reload(); })
           .catch(function (er) { A.toast(A.errMsg(er), true); });
       };
@@ -387,7 +417,7 @@
         var m = Math.max(1, num($("#rn_months", box).value)), amt = num($("#rn_amount", box).value), end = iso(addMonths(base, m));
         var pays = (c.payments || []).concat(amt > 0 ? [{ at: iso(today()), amount: amt, currency: $("#rn_cur", box).value, months: m, note: "تجديد" }] : []);
         A.col("serverClients").doc(c._id).set({ endAt: end, periodStart: iso(base), months: m, payments: pays }, { merge: true })
-          .then(function () { return c.grantPro !== false && c.email ? grantPro(c.email, end, c.name) : { ok: false, why: "off" }; })
+          .then(function () { return c.grantPro !== false && c.email ? grantPro(c.email, end, c.name, true) : { ok: false, why: "off" }; })
           .then(function (r) { A.modal.close(); A.toast("تم التجديد لحد " + fmtD(end) + proMsg(r), r.why === "nouser"); return reload(); })
           .catch(function (er) { A.toast(A.errMsg(er), true); });
       };
