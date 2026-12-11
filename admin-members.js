@@ -18,8 +18,25 @@
       '<select id="mFilter"><option value="">الكل</option><option value="active">PRO نشطة</option><option value="soon">تنتهي خلال 7 أيام</option><option value="expired">منتهية</option><option value="none">بدون عضوية</option></select></div>' +
       '<div class="item-list" id="mList"><div class="empty-state">جاري التحميل…</div></div>';
     var users = [], mem = {}, adminSet = {}, ROOTS = ["hondastore299@gmail.com", "dev.asunlock@gmail.com"], SUPERS = ["twinsgsm2@gmail.com"];
+    function lowEm(x) { return String(x || "").trim().toLowerCase(); }
+    /* كل مستندات العضوية المرتبطة بنفس الإيميل (لو العميل عنده أكتر من حساب/UID) */
+    function linkedIds(uid, em) {
+      var ids = [uid]; em = lowEm(em); if (!em) return ids;
+      Object.keys(mem).forEach(function (id) { if (ids.indexOf(id) < 0 && lowEm(mem[id].email) === em) ids.push(id); });
+      users.forEach(function (x) { if (ids.indexOf(x._id) < 0 && lowEm(x.email) === em && mem[x._id]) ids.push(x._id); });
+      return ids;
+    }
+    /* أقوى عضوية بين الحسابات المرتبطة = اللي العميل شايفها فعلاً */
+    function bestMem(uid, em) {
+      var best = null;
+      linkedIds(uid, em).forEach(function (id) { var m = mem[id]; if (!m) return; var a = status(m).left, b = best ? status(best).left : null; if (!best || (a == null ? -1e9 : a) > (b == null ? -1e9 : b)) best = m; });
+      return best;
+    }
     function rows() {
-      return users.map(function (u) { return { u: u, m: mem[u._id], s: status(mem[u._id]) }; });
+      var known = {}, seen = {}; users.forEach(function (u) { known[u._id] = 1; });
+      var list = users.filter(function (u) { return !u.deleted; }).slice();
+      Object.keys(mem).forEach(function (id) { if (!known[id]) list.push({ _id: id, email: mem[id].email || "", name: mem[id].name || "", orphan: true }); });
+      return list.map(function (u) { var m = bestMem(u._id, u.email); return { u: u, m: m, s: status(m), dup: linkedIds(u._id, u.email).length > 1 }; });
     }
     function draw() {
       var q = $("#mSearch").value.trim().toLowerCase(), f = $("#mFilter").value, all = rows();
@@ -29,13 +46,14 @@
         .sort(function (a, b) { return (a.s.left == null ? 9e9 : a.s.left) - (b.s.left == null ? 9e9 : b.s.left); });
       $("#mList").innerHTML = l.length ? l.map(function (r) {
         var e = dt(r.m && r.m.expiresAt);
-        return '<div class="item-row"><div class="item-thumb">' + esc(String(r.u.name || r.u.email || "?").charAt(0).toUpperCase()) + '</div><div class="item-main"><b>' + esc(r.u.name || r.u.email) + ' <span class="pill ' + r.s.c + '">' + r.s.t + '</span>' + (r.u.blocked ? ' <span class="pill warn">محظور</span>' : '') + '</b><small>' + esc(r.u.email || "—") + (e ? " · ينتهي " + ymd(e) + (r.s.left > 0 ? " (باقي " + r.s.left + " يوم)" : "") : "") + '</small></div><div class="item-actions"><button class="btn btn-ghost btn-sm" data-uid="' + esc(r.u._id) + '">إدارة</button></div></div>';
+        return '<div class="item-row"><div class="item-thumb">' + esc(String(r.u.name || r.u.email || "?").charAt(0).toUpperCase()) + '</div><div class="item-main"><b>' + esc(r.u.name || r.u.email) + ' <span class="pill ' + r.s.c + '">' + r.s.t + '</span>' + (r.u.blocked ? ' <span class="pill warn">محظور</span>' : '') + (r.u.orphan ? ' <span class="pill warn">عضوية بدون حساب</span>' : '') + (r.dup ? ' <span class="pill warn">أكتر من حساب بنفس الإيميل</span>' : '') + '</b><small>' + esc(r.u.email || "—") + (e ? " · ينتهي " + ymd(e) + (r.s.left > 0 ? " (باقي " + r.s.left + " يوم)" : "") : "") + '</small></div><div class="item-actions"><button class="btn btn-ghost btn-sm" data-uid="' + esc(r.u._id) + '">إدارة</button></div></div>';
       }).join("") : '<div class="empty-state">لا نتائج.</div>';
     }
     function edit(uid) {
-      var u = users.filter(function (x) { return x._id === uid; })[0], m = mem[uid] || {}, e = dt(m.expiresAt);
+      var u = users.filter(function (x) { return x._id === uid; })[0] || { _id: uid, email: (mem[uid] && mem[uid].email) || "", name: (mem[uid] && mem[uid].name) || "", orphan: true };
+      var ids = linkedIds(uid, u.email), m = bestMem(uid, u.email) || {}, e = dt(m.expiresAt);
       var box = A.modal.open('<h3>عضوية ' + esc(u.name || u.email) + '</h3><p>' + esc(u.email || "") + '</p>' +
-        '<label>المستوى<select id="mLevel"><option value="none">بدون عضوية</option><option value="pro">PRO</option></select></label>' +
+        (ids.length > 1 ? '<div class="pro-warn" style="margin:8px 0">⚠ العميل ده له ' + ids.length + ' عضويات بنفس الإيميل (حسابات مختلفة). أي تعديل هنا هيتطبق عليهم كلهم.</div>' : '') + '<label>المستوى<select id="mLevel"><option value="none">بدون عضوية</option><option value="pro">PRO</option></select></label>' +
         '<label>تاريخ الانتهاء<input type="date" id="mExp" value="' + ymd(e) + '"></label>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="btn btn-ghost btn-sm" data-add="30">+30 يوم</button><button type="button" class="btn btn-ghost btn-sm" data-add="90">+90 يوم</button><button type="button" class="btn btn-ghost btn-sm" data-add="365">+سنة</button></div>' +
         '<label><input type="checkbox" id="mActive"> العضوية مفعّلة</label>' +
@@ -58,18 +76,20 @@
         if (a) { var cur = $("#mExp").value ? new Date($("#mExp").value) : new Date(); if (cur < new Date()) cur = new Date(); $("#mExp").value = ymd(new Date(cur.getTime() + (+a) * DAY)); $("#mLevel").value = "pro"; }
         if (ev.target.id === "mCancel") A.modal.close();
         var id = ev.target.id, ts = firebase.firestore.FieldValue.serverTimestamp(), em = (u.email || "").toLowerCase();
+        function allSet(data) { var b = A.db.batch(); ids.forEach(function (i) { b.set(A.col("memberships").doc(i), data, { merge: true }); }); return b.commit(); }
+        function allDel() { var b = A.db.batch(); ids.forEach(function (i) { b.delete(A.col("memberships").doc(i)); }); return b.commit(); }
         function done(msg) { A.toast(msg); A.modal.close(); load(); }
         function bad(er) { A.toast(A.errMsg(er), true); }
         if (id === "mBlock") {
           var nb = !u.blocked;
-          A.col("users").doc(uid).set({ blocked: nb, blockedAt: ts }, { merge: true }).then(function () { return nb ? A.col("memberships").doc(uid).set({ active: false }, { merge: true }) : null; }).then(function () { A.log(nb ? "block" : "unblock", em, ""); done(nb ? "تم حظر الحساب" : "تم فك الحظر"); }).catch(bad);
+          A.col("users").doc(uid).set({ blocked: nb, blockedAt: ts }, { merge: true }).then(function () { return nb ? allSet({ active: false }) : null; }).then(function () { A.log(nb ? "block" : "unblock", em, ""); done(nb ? "تم حظر الحساب" : "تم فك الحظر"); }).catch(bad);
         }
         if (id === "mSuspend") {
           var na = m.active === false;
-          A.col("memberships").doc(uid).set({ active: na, updatedAt: ts }, { merge: true }).then(function () { A.log("membership", u.email, na ? "تفعيل" : "إيقاف"); done(na ? "تم تفعيل العضوية" : "تم إيقاف العضوية"); }).catch(bad);
+          allSet({ active: na, updatedAt: ts }).then(function () { A.log("membership", u.email, na ? "تفعيل" : "إيقاف"); done(na ? "تم تفعيل العضوية" : "تم إيقاف العضوية"); }).catch(bad);
         }
         if (id === "mRevoke") A.confirm("سحب العضوية؟", "هتتمسح عضوية PRO بتاعة " + em + " نهائياً وهيفقد الوصول للمحتوى الحصري فوراً.", { ok: "سحب ومسح" }).then(function (ok) {
-          if (ok) A.col("memberships").doc(uid).delete().then(function () { A.log("membership", u.email, "سحب ومسح"); done("تم سحب العضوية"); }).catch(bad);
+          if (ok) allDel().then(function () { A.log("membership", u.email, "سحب ومسح"); done("تم سحب العضوية"); }).catch(bad);
         });
         if (id === "mReset") firebase.auth().sendPasswordResetEmail(u.email).then(function () { A.toast("اتبعت رابط إعادة التعيين"); }).catch(bad);
         if (id === "mPartner") A.confirm("تعيين شريك؟", em + " هيدخل لوحة التحكم (لازم أنت الأدمن الأساسي).", { ok: "تعيين" }).then(function (ok) { if (ok) A.col("admins").doc(em).set({ email: em, active: true, createdAt: ts }).then(function () { A.log("partner", em, ""); A.toast("تم التعيين"); }).catch(bad); });
@@ -77,7 +97,7 @@
           if (!ok) return;
           Promise.all([A.col("requests").where("uid", "==", uid).get(), A.col("downloads").where("uid", "==", uid).get()]).then(function (s) {
             var b = A.db.batch(); s.forEach(function (q) { q.docs.forEach(function (d) { b.delete(d.ref); }); });
-            b.delete(A.col("memberships").doc(uid)); b.set(A.col("users").doc(uid), { email: u.email || "", name: "", blocked: true, deleted: true, role: "member", createdAt: ts });
+            ids.forEach(function (i) { b.delete(A.col("memberships").doc(i)); }); b.set(A.col("users").doc(uid), { email: u.email || "", name: "", blocked: true, deleted: true, role: "member", createdAt: ts });
             return b.commit();
           }).then(function () { A.log("delete_user", em, ""); done("تم حذف الحساب"); }).catch(bad);
         });
@@ -85,10 +105,11 @@
         if (ev.target.id === "mSave") {
           var lvl = $("#mLevel").value, ex = $("#mExp").value;
           if (lvl === "pro" && !ex) { A.toast("حدد تاريخ الانتهاء.", true); return; }
+          if (lvl === "none") { allDel().then(function () { A.log("membership", u.email, "بدون عضوية (مسح)"); A.toast("تم الحفظ — اتشالت العضوية"); A.modal.close(); load(); }).catch(function (er) { A.toast(A.errMsg(er), true); }); return; }
           var doc = { email: u.email || "", name: u.name || "", level: lvl, active: $("#mActive").checked, note: $("#mNote").value.trim().slice(0, 300), updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
           if (!m.startAt && lvl === "pro") doc.startAt = firebase.firestore.FieldValue.serverTimestamp();
           if (ex) doc.expiresAt = firebase.firestore.Timestamp.fromDate(new Date(ex + "T23:59:59"));
-          A.col("memberships").doc(uid).set(doc, { merge: true }).then(function () { A.log("membership", u.email, lvl + (ex ? " حتى " + ex : "") + (doc.active ? "" : " (موقوفة)")); A.toast("تم الحفظ"); A.modal.close(); load(); }).catch(function (er) { A.toast(A.errMsg(er), true); });
+          allSet(doc).then(function () { A.log("membership", u.email, lvl + (ex ? " حتى " + ex : "") + (doc.active ? "" : " (موقوفة)")); A.toast("تم الحفظ"); A.modal.close(); load(); }).catch(function (er) { A.toast(A.errMsg(er), true); });
         }
       };
     }

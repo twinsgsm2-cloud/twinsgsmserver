@@ -275,22 +275,32 @@
     function dateField(id, label, v) { return '<div class="form-field"><label for="' + id + '">' + label + '</label><input type="date" id="' + id + '" value="' + esc(v || "") + '" /></div>'; }
 
     /* منح PRO في الموقع بنفس مدة اشتراك السيرفر (بيتربط بحساب العضو عن طريق الإيميل) */
-    function grantPro(email, endIso, name) {
+    /* كل الحسابات (UIDs) اللي بنفس الإيميل + أي عضوية متسجلة بالإيميل ده */
+    function idsForEmail(email) {
+      var low = String(email || "").trim().toLowerCase(), raw = String(email || "").trim(), ids = {}, live = {};
+      var qs = [A.col("users").where("email", "==", low).get(), A.col("memberships").where("email", "==", low).get()];
+      if (raw && raw !== low) qs.push(A.col("users").where("email", "==", raw).get());
+      return Promise.all(qs).then(function (r) {
+        r.forEach(function (s, k) { s.docs.forEach(function (d) { ids[d.id] = 1; if (k !== 1 && !d.data().deleted) live[d.id] = 1; }); });
+        return { all: Object.keys(ids), live: Object.keys(live) };
+      });
+    }
+    /* exact = true: التاريخ يتحط زي ما هو (تعديل/تقليل). false: التجديد مايقصّرش عضوية أطول */
+    function grantPro(email, endIso, name, exact) {
       email = String(email || "").trim();
       if (!email) return Promise.resolve({ ok: false, why: "noemail" });
       var low = email.toLowerCase();
-      return A.col("users").where("email", "==", low).get().then(function (s) {
-        return s.empty && low !== email ? A.col("users").where("email", "==", email).get() : s;
-      }).then(function (s) {
-        if (s.empty) return { ok: false, why: "nouser" };
-        var uid = s.docs[0].id, ref = A.col("memberships").doc(uid);
-        return ref.get().then(function (m) {
-          var old = m.exists ? m.data() : null, oldExp = old && old.expiresAt && old.expiresAt.toDate ? old.expiresAt.toDate() : null;
+      return idsForEmail(email).then(function (f) {
+        if (!f.live.length) return { ok: false, why: "nouser" };
+        return Promise.all(f.all.map(function (id) { return A.col("memberships").doc(id).get(); })).then(function (ms) {
+          var old = null; ms.forEach(function (m) { if (!m.exists) return; var d = m.data(); if (!old || (d.expiresAt && (!old.expiresAt || d.expiresAt.toMillis() > old.expiresAt.toMillis()))) old = d; });
+          var oldExp = old && old.expiresAt && old.expiresAt.toDate ? old.expiresAt.toDate() : null;
           var exp = new Date(endIso + "T23:59:59");
-          if (oldExp && oldExp > exp && old.active === true) exp = oldExp;
+          if (!exact && oldExp && oldExp > exp && old.active === true) exp = oldExp;
           var doc = { email: low, name: name || (old && old.name) || "", level: "pro", active: true, expiresAt: firebase.firestore.Timestamp.fromDate(exp), updatedAt: firebase.firestore.FieldValue.serverTimestamp(), note: "مع اشتراك السيرفر" };
           if (!old || !old.startAt) doc.startAt = firebase.firestore.FieldValue.serverTimestamp();
-          return ref.set(doc, { merge: true }).then(function () { A.log("membership", low, "pro حتى " + iso(exp) + " (مع اشتراك السيرفر)"); return { ok: true }; });
+          var b = A.db.batch(); f.all.forEach(function (id) { b.set(A.col("memberships").doc(id), doc, { merge: true }); });
+          return b.commit().then(function () { A.log("membership", low, "pro حتى " + iso(exp) + " (مع اشتراك السيرفر)"); return { ok: true }; });
         });
       });
     }
@@ -353,7 +363,7 @@
           data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
           task = A.col("serverClients").add(data);
         }
-        task.then(function () { return data.grantPro && data.email ? grantPro(data.email, endV, name) : { ok: false, why: "off" }; })
+        task.then(function () { return data.grantPro && data.email ? grantPro(data.email, endV, name, !!edit) : { ok: false, why: "off" }; })
           .then(function (r) { A.modal.close(); A.toast((edit ? "تم حفظ التعديلات" : "تمت إضافة المشترك") + proMsg(r), r.why === "nouser"); return reload(); })
           .catch(function (er) { A.toast(A.errMsg(er), true); });
       };
@@ -406,9 +416,10 @@
       else if (a === "unpro") {
         A.confirm("سحب PRO؟", "هيتسحب PRO من حساب " + c.email + " في الموقع فوراً (اشتراك السيرفر نفسه مش هيتأثر).", { ok: "سحب PRO" }).then(function (ok) {
           if (!ok) return;
-          A.col("users").where("email", "==", String(c.email).toLowerCase()).get().then(function (s) {
-            if (s.empty) { A.toast("مفيش حساب بالإيميل ده.", true); return; }
-            return A.col("memberships").doc(s.docs[0].id).delete().then(function () { return A.col("serverClients").doc(c._id).set({ grantPro: false }, { merge: true }); })
+          idsForEmail(c.email).then(function (f) {
+            if (!f.all.length) { A.toast("مفيش حساب بالإيميل ده.", true); return; }
+            var b = A.db.batch(); f.all.forEach(function (id) { b.delete(A.col("memberships").doc(id)); });
+            return b.commit().then(function () { return A.col("serverClients").doc(c._id).set({ grantPro: false }, { merge: true }); })
               .then(function () { A.log("membership", c.email, "سحب PRO"); A.toast("تم سحب PRO"); return reload(); });
           }).catch(function (er) { A.toast(A.errMsg(er), true); });
         });
