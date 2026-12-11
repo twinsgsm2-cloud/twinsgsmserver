@@ -5,7 +5,7 @@
 window.TWINS_DATA = {
   contact: {
     phoneDisplay: "+20 100 000 0000",           // ✏️ رقمك الظاهر
-    whatsapp: "https://wa.me/20100000000?text=" + encodeURIComponent("السلام عليكم، عندي جهاز محتاج صيانة سوفت وير وعرايز أتعاون مع TWINS GSM"),
+    whatsapp: "https://wa.me/20100000000?text=" + encodeURIComponent("السلام عليكم، عندي جهاز محتاج صيانة سوفت وير وعايز أتعاون مع TWINS GSM"),
     phone2: "+20 121 288 1889",                  // ✏️ الرقم الثاني
     waGroup: "https://chat.whatsapp.com/GDwfpDIca6z06zbmeMRRRU?mode=gi_t",   // ✏️ لينك جروب واتساب
     email: "hello@twinsgsm.example",             // ✏️ إيميلك
@@ -24,11 +24,11 @@ window.TWINS_DATA = {
   services: [
     { icon: "bolt", title: "إحياء الأجهزة العالقة", desc: "حل مشكلة الـ Bootloop والريستارت التلقائي وتفليش الروم الرسمي بأمان تام.", tag: "Bootloop" },
     { icon: "lock", title: "فك الحمايات والأقفال", desc: "تخطي حسابات Google وMi Account وHuawei ID ورموز الشاشة مع الحفظ حيثما أمكن.", tag: "FRP & Locks" },
-    { icon: "signal", title: "إصلاح مشاكل الشبكة والـ IMEI", desc: "تشخيص واصلاح السيريال وفقدان الشبكة وخطوط IMEI للعودة للعمل.", tag: "GSM / IMEI" }
+    { icon: "signal", title: "إصلاح مشاكل الشبكة والـ IMEI", desc: "تشخيص وإصلاح السيريال وفقدان الشبكة وخطوط IMEI للعودة للعمل.", tag: "GSM / IMEI" }
   ],
 
   steps: [
-    { title: "ابعثلنا المشكلة", desc: "صورة أو وصف بسيط لنوع الجهاز والعطل اللي بيظهر." },
+    { title: "ابعتلنا المشكلة", desc: "صورة أو وصف بسيط لنوع الجهاز والعطل اللي بيظهر." },
     { title: "نشخّص ونحدّد الحل", desc: "نقول لك الحل المتوقع والوقت والتكلفة قبل أي خطوة." },
     { title: "الجهاز يرجع يشتغل", desc: "تنفيذ دقيق واختبار كامل قبل التسليم مع ضمان." }
   ],
@@ -75,7 +75,7 @@ window.TWINS_DATA = {
     { name: "Eesaf", text: "خدمة ممتازة وسريعة ومن الناس المحترمة.", role: "عميل" },
     { name: "Hamza Ali", text: "أخويا بالتوفيق، شغل ممتاز ✅", role: "عميل" },
     { name: "طه الخطيب", text: "عاش يا أخويا، حقيقي بتعب وربنا هيكرمك إن شاء الله 🤍🔥", role: "عميل" },
-    { name: "أبو معاذ", text: "بالتوفيق إن شاء الله، أحلا تيم شغال في السوفت وير.", role: "عميل" },
+    { name: "أبو معاذ", text: "بالتوفيق إن شاء الله، أحلى تيم شغال في السوفت وير.", role: "عميل" },
     { name: "Mohamed Mossa", text: "الله ينور وبالتوفيق ❤", role: "عميل" },
     { name: "Amr Saleh", text: "Trusted 10000% — تعاملهم محترم جداً.", role: "عميل" }
   ],

@@ -174,3 +174,7 @@ section.hero .hero-grid > .hero-phone { display: grid !important; place-items: c
 .twp-live[data-status="maintenance"] i { background: #ffb21a; animation: none; }
 .twp-live[data-status="offline"] { color: #ff6b6b; }
 .twp-live[data-status="offline"] i { background: #ff6b6b; animation: none; }
+
+/* حروف TWINS تتقرأ من الشمال لليمين حتى في الصفحة العربية */
+.tw-avatars { direction: ltr; }
+.tw-avatars span:nth-child(5) { background: linear-gradient(145deg, #ffcf5a, #ff9d1a); }

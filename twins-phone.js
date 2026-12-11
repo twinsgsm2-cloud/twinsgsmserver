@@ -148,8 +148,9 @@
     if (tr) {
       tr.hidden = !on("trust_on");
       var av = document.getElementById("trustAvatars");
-      var letters = list(S.trust_avatars); if (!letters.length) letters = ["A", "M", "T", "H"];
-      if (av) av.innerHTML = letters.slice(0, 4).map(function (l) { return '<span>' + esc(l.slice(0, 2)) + '</span>'; }).join("") + '<span class="more">+</span>';
+      var letters = list(S.trust_avatars);
+      if (!letters.length || letters.join("").toUpperCase().split("").sort().join("") === "AHMT") letters = ["T", "W", "I", "N", "S"];
+      if (av) av.innerHTML = letters.slice(0, 5).map(function (l) { return '<span>' + esc(l.slice(0, 2)) + '</span>'; }).join("") + '<span class="more">+</span>';
       var rt = document.getElementById("trustRating");
       var r = S.trust_rating == null ? "4.9" : String(S.trust_rating).trim();
       if (r === "0" || r === "-") r = "";

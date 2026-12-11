@@ -585,3 +585,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
 /* ===== لوجو TWINS GSM الجديد (للرجوع للقديم: امسح البلوك ده) ===== */
 .brand-mark:not(.has-logo), .phone-brand-mark:not(.has-logo) { background: url(logo-tile-192.png) center/cover no-repeat; overflow: hidden; box-shadow: 0 8px 24px rgba(var(--orange-rgb), 0.32); }
+
+/* رقم التواصل بقى لينك واتساب */
+.contact-line b a:hover { color: var(--orange-2, #ff9d45); }

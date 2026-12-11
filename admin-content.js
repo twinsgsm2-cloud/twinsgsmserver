@@ -644,7 +644,7 @@
       { key: "hero_trust_text", label: "النص جنب الرقم", type: "text", ph: "عملية تمت بنجاح على السيرفر" },
       { key: "hero_trust_sub", label: "السطر الصغير", type: "text", ph: "ثقة عملائنا في كل مكان" },
       { key: "trust_rating", label: "التقييم بالنجوم", type: "text", ph: "4.9", ltr: true, hint: "اكتب - لإخفاء النجوم." },
-      { key: "trust_avatars", label: "حروف الدواير (مفصولة بفاصلة)", type: "text", ph: "A, M, T, H", full: true, hint: "أول 4 حروف بس بيظهروا، وبعدهم دايرة +." },
+      { key: "trust_avatars", label: "حروف الدواير (مفصولة بفاصلة)", type: "text", ph: "T, W, I, N, S", full: true, hint: "أول 5 حروف بس بيظهروا، وبعدهم دايرة +." },
       { key: "trust_chips", label: "شارات صغيرة (مفصولة بفاصلة)", type: "text", ph: "دعم 24/7, تفعيل فوري, ضمان", full: true, hint: "اكتب - لإخفاء الشارات." },
       { sep: "الموبايل التفاعلي — الهيدر" },
       { key: "phone_brand_sub", label: "السطر تحت اسم السيرفر", type: "text", ph: "اضغط على أي خدمة" },
@@ -758,7 +758,7 @@
       { key: "sec_contact_label", label: "العنوان الصغير", type: "text", ph: "CONTACT / تواصل معنا" },
       { key: "contact_title1", label: "العنوان — السطر الأول", type: "text", ph: "جهازك محتاج حل؟" },
       { key: "contact_title2", label: "العنوان — السطر الملوّن", type: "text", ph: "إحنا هنا" },
-      { key: "contact_lead", label: "الفقرة", type: "textarea", full: true, ph: "ابعثلنا نوع الجهاز ووصف المشكلة على واتساب…" },
+      { key: "contact_lead", label: "الفقرة", type: "textarea", full: true, ph: "ابعتلنا نوع الجهاز ووصف المشكلة على واتساب…" },
       { key: "contact_cta", label: "نص الزر", type: "text", ph: "ابدأ محادثة واتساب" }
     ] },
     { id: "seo", label: "🔎 SEO والفوتر", fields: [
