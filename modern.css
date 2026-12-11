@@ -405,6 +405,8 @@ input,select,textarea{background:rgba(255,255,255,.06)!important;border:1px soli
 .pro-state{flex:0 0 auto;padding:6px 14px;border-radius:99px;font:800 12px Cairo,sans-serif;letter-spacing:.5px}
 .pro-state.on{background:rgba(62,207,154,.14);color:#4ee0ad;border:1px solid rgba(62,207,154,.35)}
 .pro-state.adm{background:linear-gradient(135deg,#ffd9a0,#ff9a3d);color:#2a1500}
+.pro-state.exp{background:rgba(255,90,90,.14);color:#ff7a7a;border:1px solid rgba(255,90,90,.4)}
+.pro-expired{margin-bottom:14px;padding:12px 14px;border-radius:12px;background:rgba(255,90,90,.1);border:1px solid rgba(255,90,90,.3);color:#ff7a7a;font-weight:700;font-size:14px;line-height:1.7}
 .pro-state.off{background:rgba(255,255,255,.08);color:var(--muted);border:1px solid var(--line-strong)}
 .pro-pad{padding:18px 24px 24px;display:grid;gap:16px}.pro-pad0{padding:0}.pro-wait{color:var(--muted)}
 .pro-status{display:flex;gap:26px;align-items:center;padding:20px 24px 24px}

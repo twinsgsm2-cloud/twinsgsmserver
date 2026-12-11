@@ -22,12 +22,14 @@
         if (me !== token) return;
         var d = m.exists ? m.data() : null, exp = d && toDate(d.expiresAt), ok = isAdm || (d && d.active === true && d.level === "pro" && exp && exp > new Date());
         if (!ok) {
-          var why = !d ? "ماعندكش عضوية PRO." : (exp && exp <= new Date() ? "عضويتك انتهت." : "عضويتك موقوفة.");
-          lock("👑", "لازم تكون عضو PRO", why + " فعّل PRO عشان تفتح الأدوات والحسابات الحصرية.",
+          var ended = d && d.level === "pro" && exp && exp <= new Date();
+          if (ended) lock("⛔", "عضويتك PRO انتهت", "انتهت صلاحية عضويتك بتاريخ " + exp.toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" }) + "، واتقفل الوصول للأدوات والحسابات الحصرية. لازم تجدّد العضوية عشان تفتحها من جديد.",
+            '<button class="btn btn-primary" id="proReq" type="button">اطلب تجديد العضوية</button> <a class="btn btn-ghost" href="' + esc(wa()) + '" target="_blank" rel="noopener">كلّمنا واتساب</a>');
+          else lock("👑", "لازم تكون عضو PRO", (!d ? "ماعندكش عضوية PRO." : "عضويتك موقوفة.") + " فعّل PRO عشان تفتح الأدوات والحسابات الحصرية.",
             '<button class="btn btn-primary" id="proReq" type="button">فعّل PRO الآن</button> <a class="btn btn-ghost" href="' + esc(wa()) + '" target="_blank" rel="noopener">كلّمنا واتساب</a>');
           document.getElementById("proReq").onclick = function () {
             var b = this; b.disabled = true;
-            db.collection("requests").add({ uid: user.uid, email: user.email || "", service: "ترقية PRO", device: "—", note: "طلب تفعيل PRO من الموقع", status: "جديد", createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+            db.collection("requests").add({ uid: user.uid, email: user.email || "", service: ended ? "تجديد PRO" : "ترقية PRO", device: "—", note: ended ? "طلب تجديد PRO بعد انتهاء العضوية" : "طلب تفعيل PRO من الموقع", status: "جديد", createdAt: firebase.firestore.FieldValue.serverTimestamp() })
               .then(function () { b.textContent = "✅ وصل طلبك، هنتواصل معاك"; }).catch(function () { b.disabled = false; b.textContent = "تعذّر الإرسال، حاول تاني"; });
           };
           if (window.TWINS_REDEEM_FORM) TWINS_REDEEM_FORM(pane, user, render);
@@ -65,6 +67,8 @@
     var a = e.target.closest && e.target.closest("[data-open-tab]"); if (!a) return;
     var b = tabs.querySelector('[data-tab="' + a.getAttribute("data-open-tab") + '"]'); if (b) setTimeout(function () { b.click(); }, 50);
   });
+  // انتهاء/تجديد العضوية لحظياً (pro-expiry.js) → اقفل أو افتح فوراً
+  document.addEventListener("twins:pro-change", function () { if (sec.classList.contains("show-pro")) render(); });
   function watch() { if (window.firebase && firebase.apps.length) firebase.auth().onAuthStateChanged(function (u) { user = u; if (sec.classList.contains("show-pro")) render(); }); else setTimeout(watch, 700); }
   watch();
 })();

@@ -15,13 +15,13 @@
     return items.length ? '<div class="pro-list"><div class="pro-list-h"><b>' + title + '</b><span>' + items.length + '</span></div>' + items.map(function (i) { return TWINS_PRO_ROW(i); }).join("") + '</div>' : "";
   }
 
-  function locked(user, body, why) {
-    body.innerHTML = head(["off", "غير مفعّلة"], "افتح كل المميزات الحصرية", why) +
-      '<div class="pro-pad">' + perks() +
-      '<div class="pro-cta"><button class="btn btn-primary" id="reqPro" type="button">اطلب تفعيل PRO</button><a class="btn btn-ghost" href="index.html#contact">كلّمنا واتساب</a></div><div id="proRedeem"></div><div id="freeVault"></div></div>';
+  function locked(user, body, why, ended) {
+    body.innerHTML = head(ended ? ["exp", "منتهية"] : ["off", "غير مفعّلة"], ended ? "عضويتك PRO انتهت" : "افتح كل المميزات الحصرية", why) +
+      '<div class="pro-pad">' + (ended ? '<div class="pro-expired">⛔ اتقفل الوصول للمحتوى الحصري. جدّد العضوية بكود تفعيل أو اطلب التجديد عشان تفتحه من جديد.</div>' : "") + perks() +
+      '<div class="pro-cta"><button class="btn btn-primary" id="reqPro" type="button">' + (ended ? "اطلب تجديد العضوية" : "اطلب تفعيل PRO") + '</button><a class="btn btn-ghost" href="index.html#contact">كلّمنا واتساب</a></div><div id="proRedeem"></div><div id="freeVault"></div></div>';
     $("#reqPro").onclick = function () {
       var b = this; b.disabled = true;
-      db.collection("requests").add({ uid: user.uid, email: user.email || "", service: "ترقية PRO", device: "—", note: "طلب تفعيل PRO", status: "جديد", createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+      db.collection("requests").add({ uid: user.uid, email: user.email || "", service: ended ? "تجديد PRO" : "ترقية PRO", device: "—", note: ended ? "طلب تجديد PRO بعد انتهاء العضوية" : "طلب تفعيل PRO", status: "جديد", createdAt: firebase.firestore.FieldValue.serverTimestamp() })
         .then(function () { b.textContent = "✅ وصل طلبك، هنتواصل معاك"; }).catch(function () { b.disabled = false; });
     };
     if (window.TWINS_REDEEM_FORM) TWINS_REDEEM_FORM($("#proRedeem"), user, function () { render(user); });
@@ -40,7 +40,8 @@
       .then(function (m) {
         var d = m.exists ? m.data() : null, exp = d && toDate(d.expiresAt), now = new Date();
         var ok = isAdm || (d && d.active === true && d.level === "pro" && exp && exp > now && user.emailVerified !== false);
-        if (!ok) return locked(user, body, !d ? "اشترك في PRO وادخل لأدوات وحسابات مش متاحة لأي حد تاني." : (exp && exp <= now ? "عضويتك انتهت بتاريخ " + fd(exp) + ". جدّدها عشان ترجع لكل المميزات." : "عضويتك موقوفة حالياً. تواصل معانا."));
+        var ended = !!(d && d.level === "pro" && exp && exp <= now);
+        if (!ok) return locked(user, body, !d ? "اشترك في PRO وادخل لأدوات وحسابات مش متاحة لأي حد تاني." : (ended ? "انتهت صلاحية عضويتك بتاريخ " + fd(exp) + ". لازم تجدّد عشان تفتح PRO من جديد." : "عضويتك موقوفة حالياً. تواصل معانا."), ended);
         var days = exp ? Math.max(0, Math.ceil((exp - now) / 864e5)) : 0, st = d && toDate(d.startAt), tot = st && exp ? Math.max(1, Math.ceil((exp - st) / 864e5)) : Math.max(days, 30);
         var pct = isAdm ? 100 : Math.min(100, Math.round(days / tot * 100)), soon = !isAdm && days <= 7;
         body.innerHTML = head(isAdm ? ["adm", "ADMIN"] : ["on", "PRO نشطة"], isAdm ? "صلاحية كاملة" : "عضويتك مفعّلة", isAdm ? "كأدمن تقدر توصل لكل المحتوى الحصري بدون انتهاء." : "تنتهي في " + fd(exp)) +
@@ -62,6 +63,9 @@
             : (e && e.message ? e.message : "حاول تاني."));
       });
   }
+
+  // انتهاء/تجديد العضوية لحظياً (pro-expiry.js) → اقفل أو افتح فوراً
+  document.addEventListener("twins:pro-change", function () { var u = auth.currentUser; if (u) render(u); });
 
   auth.onAuthStateChanged(function (u) {
     if (!u) return render(null);
